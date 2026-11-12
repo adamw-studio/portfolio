@@ -33,6 +33,45 @@ const SPRING_DAMPING = 0.82;
 // close enough to home to stop paying for its spring update every frame.
 const SETTLE_EPSILON = 0.02;
 
+// Ambient spotlights — an autonomous, time-driven glow that wanders over
+// the dot grid, modelled on the "ambient dots" field on infinitegarden.com
+// (measured live there, not guessed): a halftone grid whose dots swell and
+// brighten around a soft radial spotlight that drifts along a looping,
+// non-repeating-looking path while overall intensity slowly breathes. It
+// isn't driven by the pointer — it keeps moving with the mouse parked.
+//
+// Here it rides the SAME grid and the same per-frame loop as the cursor
+// push below (so no second canvas), identically on every page — same
+// gate as the rest of this component (fine pointer, no reduced motion).
+// Two spotlights, one per margin, because the grid fades
+// to 15% under the centered content column (edgeFadeOpacity) — the glow
+// is for the gutters, where the dots actually are, and where the story
+// line (case-study/StoryLine.tsx) lives. Paths are sums of two sines per
+// axis at unrelated periods, so the motion never visibly loops.
+//
+// Dots are re-coloured (not just re-alpha'd) inside a spotlight: the base
+// dot colour is only 8% opaque, and globalAlpha can only dim, never
+// brighten past the colour's own alpha.
+const SPOT_SIGMA = 95; // px — soft falloff, ~2-3 grid cells to fade out
+const SPOT_RADIUS_BOOST = 0.3; // dot radius 1 -> up to 1.3px at the centre (kept small: reported as too big at 1.8)
+const SPOT_ALPHA_BOOST = 2.6; // base alpha x up to 3.6 at the centre
+const SPOT_INTRO_MS = 1600; // glow eases in on arrival, not on at frame 0
+const SPOT_CUTOFF = SPOT_SIGMA * 2.6; // beyond this the gaussian is ~3%: skip
+
+type SpotDef = { x: number; ax: number; tx1: number; tx2: number; ty1: number; ty2: number; phase: number; breath: number };
+const SPOTS: SpotDef[] = [
+  { x: 0.12, ax: 0.07, tx1: 4200, tx2: 6700, ty1: 11000, ty2: 17000, phase: 0, breath: 9000 },
+  { x: 0.88, ax: 0.07, tx1: 4800, tx2: 7300, ty1: 12500, ty2: 19000, phase: 2.4, breath: 10500 },
+];
+const TAU = Math.PI * 2;
+
+// "rgba(244, 244, 244, 0.08)" -> [244, 244, 244, 0.08]; null if it isn't
+// that shape (then the ambient glow just stays off).
+function parseRgba(color: string): [number, number, number, number] | null {
+  const m = color.match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+))?\s*\)/);
+  return m ? [Number(m[1]), Number(m[2]), Number(m[3]), m[4] === undefined ? 1 : Number(m[4])] : null;
+}
+
 // Same breakpoints as the CSS mask-image, so the canvas version fades
 // out toward the horizontal center (where the content column sits)
 // exactly like the static one it replaces.
@@ -70,8 +109,10 @@ export default function DotFieldCanvas() {
     if (!ctx) return;
 
     let dotColor = "rgba(244, 244, 244, 0.12)";
+    let dotRgba = parseRgba(dotColor);
     const readDotColor = () => {
       dotColor = getComputedStyle(root ?? document.documentElement).getPropertyValue("--dot-color").trim() || dotColor;
+      dotRgba = parseRgba(dotColor);
     };
     readDotColor();
     // The color is a CSS custom property that only changes when the
@@ -122,8 +163,12 @@ export default function DotFieldCanvas() {
     // not "dots on screen".
     const active = new Map<string, Spring>();
 
+    const startedAt = performance.now();
+    // Per-frame spotlight state, reused (no allocation in the loop).
+    const spots = SPOTS.map(() => ({ x: 0, y: 0, gain: 0 }));
+
     let rafId = 0;
-    const frame = () => {
+    const frame = (now: number) => {
       const scrollX = window.scrollX;
       const scrollY = window.scrollY;
 
@@ -134,6 +179,19 @@ export default function DotFieldCanvas() {
 
       ctx.clearRect(0, 0, viewportW, viewportH);
       ctx.fillStyle = dotColor;
+
+      const glow = dotRgba !== null;
+      if (glow) {
+        const t = now - startedAt;
+        const intro = 1 - (1 - Math.min(1, t / SPOT_INTRO_MS)) ** 3;
+        SPOTS.forEach((d, i) => {
+          const sp = spots[i];
+          sp.x = viewportW * (d.x + d.ax * (0.7 * Math.sin((TAU * t) / d.tx1 + d.phase) + 0.3 * Math.sin((TAU * t) / d.tx2 + d.phase * 1.7)));
+          sp.y = viewportH * (0.5 + 0.42 * (0.7 * Math.sin((TAU * t) / d.ty1 + d.phase) + 0.3 * Math.sin((TAU * t) / d.ty2 + d.phase * 0.6)));
+          // Breathing: intensity swells and ebbs between 0.35 and 1.
+          sp.gain = intro * (0.675 + 0.325 * Math.sin((TAU * t) / d.breath + d.phase));
+        });
+      }
 
       for (let gx = startGX; gx <= endGX; gx++) {
         const worldX = gx * GRID + GRID / 2;
@@ -191,10 +249,27 @@ export default function DotFieldCanvas() {
             }
           }
 
+          // Strongest spotlight influence on this dot (0-1), if any.
+          let lit = 0;
+          if (glow) {
+            for (let i = 0; i < spots.length; i++) {
+              const sx = screenX - spots[i].x;
+              const sy = screenY - spots[i].y;
+              const d2 = sx * sx + sy * sy;
+              if (d2 > SPOT_CUTOFF * SPOT_CUTOFF) continue;
+              const g = Math.exp(-d2 / (2 * SPOT_SIGMA * SPOT_SIGMA)) * spots[i].gain;
+              if (g > lit) lit = g;
+            }
+          }
+
           ctx.globalAlpha = fade;
+          if (lit > 0.01 && dotRgba) {
+            ctx.fillStyle = `rgba(${dotRgba[0]}, ${dotRgba[1]}, ${dotRgba[2]}, ${Math.min(1, dotRgba[3] * (1 + SPOT_ALPHA_BOOST * lit))})`;
+          }
           ctx.beginPath();
-          ctx.arc(screenX + ox, screenY + oy, DOT_RADIUS, 0, Math.PI * 2);
+          ctx.arc(screenX + ox, screenY + oy, DOT_RADIUS + SPOT_RADIUS_BOOST * lit, 0, Math.PI * 2);
           ctx.fill();
+          if (lit > 0.01) ctx.fillStyle = dotColor;
         }
       }
 

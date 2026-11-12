@@ -11,7 +11,6 @@ import SystemSection from "@/components/case-study/monday/SystemSection";
 import ExpressionSection from "@/components/case-study/monday/ExpressionSection";
 import GalleryD from "@/components/case-study/monday/GalleryD";
 import GalleryE from "@/components/case-study/monday/GalleryE";
-import Footer from "@/components/case-study/monday/Footer";
 
 // Figma 206:5217 ("Monday-Project-Page") — same one-long-scrolling-page
 // shape as Beacon/Robotics (see RoboticsLongForm.tsx's own doc comment),
@@ -19,7 +18,19 @@ import Footer from "@/components/case-study/monday/Footer";
 // card-fan section the way Robotics' own Quick review does, so there's
 // no reason for the outer column here to go unconstrained).
 //
-// gap-16 (64px) between every top-level block uniformly, not a distinct
+// Width: max-w-[544px] (512 + the px-4 either side), NOT max-w-[512px]:
+// with box-sizing border-box the 32px of side padding was being carved
+// out of the 512px cap, so Monday's whole text column rendered at 480px
+// — 32px narrower than Beacon/Robotics/Documentary, whose columns sit
+// inside an unconstrained padded parent and get the full 512.
+//
+// Gap: 64px (phones) / 80px (desktop) between every top-level block,
+// stepped up from the flat 64px — this page has no nested groups to
+// create a hierarchy, but its heavy image galleries want a little more
+// air than prose-only pages. The intro (Header + hero image) stays at
+// 44px so it reads as one opening unit.
+//
+// Previously: gap-16 (64px) between every top-level block uniformly, not a distinct
 // gap value reverse-engineered per pair from Figma's own absolute
 // canvas y-positions — those gaps actually vary unevenly there (380 to
 // 456px at this page's real 512px column width, roughly 36-44px once
@@ -30,10 +41,12 @@ import Footer from "@/components/case-study/monday/Footer";
 // instead.
 export default function MondayLongForm() {
   return (
-    <div className="mx-auto flex w-full max-w-[512px] flex-col items-center gap-16 px-4 pb-16 pt-32 sm:pt-36">
-      <Header />
-      <div className="relative w-full overflow-hidden rounded-[20px] bg-bg-tertiary" style={{ aspectRatio: "512 / 300" }}>
-        <Image src="/images/home/monday-hero.jpg" alt="Monday's visual identity" fill className="object-cover" sizes="512px" priority />
+    <div className="mx-auto flex w-full max-w-[544px] flex-col items-center gap-16 px-4 pb-16 pt-32 sm:gap-20 sm:pb-20 sm:pt-36">
+      <div className="flex w-full flex-col items-center gap-11">
+        <Header />
+        <div className="relative w-full overflow-hidden rounded-[20px] bg-bg-tertiary" style={{ aspectRatio: "512 / 300" }}>
+          <Image src="/images/home/monday-hero.jpg" alt="Monday's visual identity" fill className="object-cover" sizes="512px" priority />
+        </div>
       </div>
       <ContextSection />
       <InsightsSection />
@@ -46,7 +59,6 @@ export default function MondayLongForm() {
       <ExpressionSection />
       <GalleryD />
       <GalleryE />
-      <Footer />
     </div>
   );
 }

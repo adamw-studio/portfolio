@@ -4,7 +4,6 @@ import ContextSection from "@/components/case-study/robotics/ContextSection";
 import DiscoverySection from "@/components/case-study/robotics/DiscoverySection";
 import IterationsSection from "@/components/case-study/robotics/IterationsSection";
 import OutcomeSection from "@/components/case-study/robotics/OutcomeSection";
-import Footer from "@/components/case-study/robotics/Footer";
 
 // Figma 161:1624 ("Revolution Robotics-Project-Page", light) / 164:2656
 // (dark) — rebuilt as one long scrolling page, mirroring Beacon's own
@@ -26,29 +25,28 @@ import Footer from "@/components/case-study/robotics/Footer";
 // narrative ones, unconstrained up to its own CONTAINER_W for the fan),
 // same split Beacon's own page uses for its wider CardRow sections.
 //
-// gap-11 (44px) between top-level groups (Header, Quick review, the
-// four narrative sections as one block, Footer) — same top-level rhythm
-// as Beacon's own page; gap-16 (64px) between the four narrative
-// sections themselves, matching 161:1631's own explicit gap-[64px]
-// class exactly (this page's own content column is one flat group with
-// four children, not Beacon's nested nested nested pairing).
+// Rhythm: 96px (64 on phones) between top-level blocks (intro, the four
+// narrative sections as one block, Footer); 64px (48) between the four
+// narrative sections themselves; 44px inside the intro (Header + Quick
+// review). Every level strictly larger than the one inside it — Figma's
+// own 44px top-level / 64px inner values (161:1631) inverted that, so
+// they were replaced (see BeaconLongForm.tsx's own comment).
 export default function RoboticsLongForm() {
   return (
-    <div className="mx-auto flex w-full flex-col items-center gap-11 px-4 pb-16 pt-32 sm:pt-36">
-      <div className="w-full max-w-[512px]">
-        <Header />
+    <div className="mx-auto flex w-full flex-col items-center gap-16 px-4 pb-16 pt-32 sm:gap-24 sm:pb-24 sm:pt-36">
+      <div className="flex w-full flex-col items-center gap-11">
+        <div className="w-full max-w-[512px]">
+          <Header />
+        </div>
+        <div className="w-full max-w-[568px]">
+          <QuickReviewRow />
+        </div>
       </div>
-      <div className="w-full max-w-[568px]">
-        <QuickReviewRow />
-      </div>
-      <div className="flex w-full max-w-[512px] flex-col gap-16">
+      <div className="flex w-full max-w-[512px] flex-col gap-12 sm:gap-16">
         <ContextSection />
         <DiscoverySection />
         <IterationsSection />
         <OutcomeSection />
-      </div>
-      <div className="w-full max-w-[512px]">
-        <Footer />
       </div>
     </div>
   );

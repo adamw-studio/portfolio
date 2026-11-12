@@ -410,3 +410,98 @@ body {
   animation: page-loading-spin 2.503s cubic-bezier(0.5, 0, 0.5, 1) infinite;
 }
 
+
+/* ---------------------------------------------------------------
+   Story line (components/case-study/StoryLine.tsx): the hairline that
+   draws itself down a project page's left gutter. The trunk's drawn
+   length is written by JS on scroll (inline stroke-dashoffset, 1:1,
+   deliberately NOT transitioned — a transition on a scrubbed value
+   would lag the scroll it reports); everything below is the part that
+   plays on its own: a branch stub that draws in, then a dot that fades
+   and scales in just after. Plain CSS transitions keyed off a data-on
+   flag, not keyframes, so scrolling back and forth retargets them
+   mid-flight instead of restarting. Strong ease-out, 160-200ms. Dots
+   start at scale 0.6, never 0.
+   --------------------------------------------------------------- */
+/* The trunk's stroke is a linear gradient set in StoryLine.tsx (fades in
+   from the top); only the stub takes the flat token colour. */
+.story-line__trunk {
+  stroke-width: 1;
+}
+
+.story-line__stub {
+  stroke: var(--color-border-subtle);
+  stroke-width: 1;
+}
+
+.story-line__stub {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Dot reveal: fade + scale in from 0.75 over 230ms (infinitegarden's own
+   end-dot reveal, measured: opacity 0 -> 1, scale .75 -> 1, .23s). */
+.story-line__dot {
+  fill: var(--color-text-subtle);
+  fill-opacity: var(--story-dot-pulse);
+  opacity: 0;
+  transform: scale(0.75);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    opacity 230ms cubic-bezier(0.23, 1, 0.32, 1) 60ms,
+    transform 230ms cubic-bezier(0.23, 1, 0.32, 1) 60ms;
+}
+
+/* Heartbeat: every dot pulses in unison on a 2.4s loop — a quick rise to
+   full strength at 7% (168ms), an ease back down by 30% (720ms), then rest
+   for the remaining 70%. Same keyframe shape and timing as infinitegarden's
+   port dots (home-port-pulse, measured live). Their swing is 0.91 <-> 1
+   because their dots are solid black; ours are much fainter, so the swing
+   is wider (0.55 <-> 1) or it would be invisible. Drives fill-opacity via a
+   registered custom property (so it interpolates as a number) rather than
+   `opacity`, leaving `opacity` free for the reveal transition above.
+   Linear timing, as theirs: the shape is in the keyframes, not the curve. */
+@property --story-dot-pulse {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+@keyframes story-dot-pulse {
+  0%,
+  30.01%,
+  100% {
+    --story-dot-pulse: 0.55;
+  }
+  7% {
+    --story-dot-pulse: 1;
+  }
+  30% {
+    --story-dot-pulse: 0.6;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .story-line__dot {
+    animation: story-dot-pulse 2.4s linear infinite;
+  }
+}
+
+.story-line__dot[data-on="true"],
+.story-line__node[data-on="true"] .story-line__dot {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.story-line__node[data-on="true"] .story-line__stub {
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-line__stub,
+  .story-line__dot {
+    transition: none;
+  }
+}

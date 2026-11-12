@@ -1,6 +1,7 @@
 import Nav from "@/components/Nav";
 import BottomEdgeFade from "@/components/BottomEdgeFade";
 import HomeFooter from "@/components/HomeFooter";
+import { StoryLine } from "@/components/case-study/StoryLine";
 import RoboticsLongForm from "@/components/case-study/robotics/RoboticsLongForm";
 
 // Rebuilt as one long scrolling page (Figma 161:1624/164:2656), the same
@@ -25,7 +26,13 @@ export default function RoboticsCaseStudyBody() {
   return (
     <>
       <Nav label="Revolution Robotics" />
-      <RoboticsLongForm />
+      {/* relative isolate: gives StoryLine's -z-10 a stacking context of
+          its own, so the line paints above the page background but behind
+          every piece of content. */}
+      <div className="relative isolate">
+        <StoryLine />
+        <RoboticsLongForm />
+      </div>
       <HomeFooter />
       <BottomEdgeFade />
     </>

@@ -120,7 +120,14 @@ export function Heading({ children, size = "md", className = "" }: { children: R
     );
   }
   return (
-    <Reveal as="p" tier={HEADING_TIER[size]} className={`font-sans font-semibold text-text-primary ${HEADING_SIZES[size]} ${className}`}>
+    <Reveal
+      as="p"
+      tier={HEADING_TIER[size]}
+      className={`font-sans font-semibold text-text-primary ${HEADING_SIZES[size]} ${className}`}
+      // Every "section" heading gets a branch + dot on the page's story
+      // line (components/case-study/StoryLine.tsx finds it by this marker).
+      attrs={size === "section" ? { "data-story-node": "" } : undefined}
+    >
       {children}
     </Reveal>
   );

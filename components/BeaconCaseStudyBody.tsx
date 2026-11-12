@@ -1,6 +1,7 @@
 import Nav from "@/components/Nav";
 import BottomEdgeFade from "@/components/BottomEdgeFade";
 import HomeFooter from "@/components/HomeFooter";
+import { StoryLine } from "@/components/case-study/StoryLine";
 import BeaconLongForm from "@/components/case-study/beacon/BeaconLongForm";
 
 // The actual case-study content, split out from BeaconCaseStudy.tsx so it
@@ -44,7 +45,13 @@ export default function BeaconCaseStudyBody() {
   return (
     <>
       <Nav label="Beacon" />
-      <BeaconLongForm />
+      {/* relative isolate: gives StoryLine's -z-10 a stacking context of
+          its own, so the line paints above the page background but behind
+          every piece of content. */}
+      <div className="relative isolate">
+        <StoryLine />
+        <BeaconLongForm />
+      </div>
       <HomeFooter />
       <BottomEdgeFade />
     </>

@@ -44,10 +44,12 @@ type Project = {
 const PROJECTS: Project[] = [
   {
     id: "beacon",
-    // Figma 57:24454 — shorter than this project's own /work/beacon copy,
-    // dropping the leading "Ideas don't become viable ventures by
-    // default." sentence outright, not just trimmed for space.
-    description: "Designing how agentic AI helps founders research, validate and turn ideas into ventures.",
+    // Matches the Beacon page's own new headline (Hero.tsx) instead of
+    // Figma 57:24454's earlier descriptive line ("Designing how agentic
+    // AI helps founders research, validate and turn ideas into
+    // ventures."), which now lives on as that page's subline — the card
+    // has room for one line only, so it carries the headline, not both.
+    description: "From rigid workflow to AI co-pilot: rebuilding Beacon around conversation",
     role: "Lead designer",
     year: "2026",
     // Figma 247:1046 ("Beacon Project Thumbnail") replaces the old

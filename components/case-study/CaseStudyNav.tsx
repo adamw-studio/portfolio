@@ -70,7 +70,7 @@ export function CaseStudyNav({
           aria-label="Previous page"
           disabled={atStart}
           onClick={onPrev}
-          className="flex items-center justify-center rounded-full border border-border-disabled px-3 py-2 transition-[background-color,opacity] duration-150 enabled:hover:bg-bg-tertiary disabled:opacity-30"
+          className="flex items-center justify-center rounded-full border border-border-disabled px-3 py-2 transition-[background-color,opacity,transform] duration-150 enabled:hover:bg-bg-tertiary enabled:active:scale-95 disabled:opacity-30"
         >
           <Image src="/images/home/arrow-left.svg" alt="" width={16} height={16} className={themedIcon} />
         </button>
@@ -79,7 +79,7 @@ export function CaseStudyNav({
           aria-label="Next page"
           disabled={atEnd}
           onClick={onNext}
-          className="flex items-center justify-center rounded-full border border-border-disabled px-3 py-2 transition-[background-color,opacity] duration-150 enabled:hover:bg-bg-tertiary disabled:opacity-30"
+          className="flex items-center justify-center rounded-full border border-border-disabled px-3 py-2 transition-[background-color,opacity,transform] duration-150 enabled:hover:bg-bg-tertiary enabled:active:scale-95 disabled:opacity-30"
         >
           <Image src="/images/home/arrow-right.svg" alt="" width={16} height={16} className={themedIcon} />
         </button>

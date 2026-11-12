@@ -50,7 +50,7 @@ function DefaultBody({ project, clickable }: { project: PlaygroundProject; click
   const { title, subtitle, image, imageAlt, imageOffset, imageBg, accent, year, tag } = project;
   return (
     <div
-      className={`group flex h-full w-full flex-col gap-3 rounded-2xl border border-border-subtle bg-bg-default p-3 transition-[border-color,transform] duration-300 ${
+      className={`group flex h-full w-full flex-col gap-3 rounded-2xl border border-border-subtle bg-bg-default p-3 transition-[border-color,transform] duration-150 ${
         clickable ? "active:scale-[0.98] hover:border-text-secondary" : ""
       }`}
     >
@@ -121,7 +121,7 @@ function FramedBody({ project, clickable }: { project: PlaygroundProject; clicka
   const bar = "border-border-subtle bg-bg-tertiary px-2 py-1";
   return (
     <div
-      className={`group flex h-full w-full flex-col overflow-hidden rounded-lg border border-border-subtle bg-bg-default transition-[border-color,transform] duration-300 ${
+      className={`group flex h-full w-full flex-col overflow-hidden rounded-lg border border-border-subtle bg-bg-default transition-[border-color,transform] duration-150 ${
         clickable ? "active:scale-[0.98] hover:border-text-secondary" : ""
       }`}
     >

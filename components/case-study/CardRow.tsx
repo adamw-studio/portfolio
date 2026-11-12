@@ -421,7 +421,7 @@ export function CardRow({
             aria-label="Previous card"
             disabled={atStart}
             onClick={() => scrollByCard(-1)}
-            className="flex items-center justify-center rounded-full px-3 py-2 transition-[background-color,opacity] duration-150 enabled:hover:bg-bg-tertiary disabled:opacity-30"
+            className="flex items-center justify-center rounded-full px-3 py-2 transition-[background-color,opacity,transform] duration-150 enabled:hover:bg-bg-tertiary enabled:active:scale-95 disabled:opacity-30"
           >
             <Image src="/images/home/arrow-left.svg" alt="" width={16} height={16} className={themedIcon} />
           </button>
@@ -433,7 +433,7 @@ export function CardRow({
                 aria-label={`Go to card ${i + 1}`}
                 aria-current={i === displayIndex}
                 onClick={() => scrollToIndex(i)}
-                className={`h-2 rounded-full bg-bg-secondary transition-[width] duration-150 ${i === displayIndex ? "w-3.5" : "w-2"}`}
+                className={`relative h-2 rounded-full bg-bg-secondary transition-[width] duration-150 before:absolute before:-inset-x-[3px] before:-inset-y-2 before:content-[''] ${i === displayIndex ? "w-3.5" : "w-2"}`}
               />
             ))}
           </div>
@@ -442,7 +442,7 @@ export function CardRow({
             aria-label="Next card"
             disabled={atEnd}
             onClick={() => scrollByCard(1)}
-            className="flex items-center justify-center rounded-full px-3 py-2 transition-[background-color,opacity] duration-150 enabled:hover:bg-bg-tertiary disabled:opacity-30"
+            className="flex items-center justify-center rounded-full px-3 py-2 transition-[background-color,opacity,transform] duration-150 enabled:hover:bg-bg-tertiary enabled:active:scale-95 disabled:opacity-30"
           >
             <Image src="/images/home/arrow-right.svg" alt="" width={16} height={16} className={themedIcon} />
           </button>

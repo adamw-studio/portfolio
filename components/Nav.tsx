@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useTheme } from "@/components/ThemeContext";
 import { themedIcon } from "@/components/themedIcon";
 import { NavDateWidget } from "@/components/NavDateWidget";
+import { ProgressiveBlur } from "@/components/ProgressiveBlur";
 
 // Figma 175:4031 (light) / 175:3994 (dark) — a full-bleed, edge-to-edge
 // top bar now, not the floating centered pill (41:10445) this replaces:
@@ -130,13 +131,16 @@ export default function Nav({ label }: { label?: string } = {}) {
     // blur rather than the much flatter, more uniform wash a 60%-opacity
     // solid tint on top of it would produce. A plain glass blur now,
     // not a tinted one.
-    // backdrop-blur-[4px], not the bare backdrop-blur-sm utility —
-    // Tailwind v4's own backdrop-blur scale starts at 8px for "sm" (no
-    // smaller named step below it), confirmed live against the computed
-    // style rather than assumed from memory of v3's scale, which had a
-    // 4px "sm". An arbitrary value is what actually matches Figma's own
-    // literal backdrop-blur-[4px] here.
-    <div className="fixed inset-x-0 top-0 z-20 flex items-center gap-4 px-6 py-3 backdrop-blur-[4px]">
+    // Blur is a <ProgressiveBlur> layer behind the content, not a flat
+    // backdrop-blur-[4px] on this element anymore (Figma's own literal
+    // value, which this kept at ~5px at the top edge): a flat blur ends on
+    // a hard line at the bar's bottom edge, and text scrolling under it
+    // showed a visible seam — reported live as "make this header bg blur
+    // much more smoother" on both themes. The band now fades out over an
+    // extra 28px below the bar. -z-10 keeps it behind every child here
+    // (this element's own z-20 + fixed makes it the stacking context).
+    <div className="fixed inset-x-0 top-0 z-20 flex items-center gap-4 px-6 py-3">
+      <ProgressiveBlur extend={28} className="-z-10" />
       {/* Left slot: flex-1 so it grows/shrinks to fill exactly as much
           space as the mirrored right slot, which is what actually keeps
           the center nav-items group sitting at the bar's true horizontal

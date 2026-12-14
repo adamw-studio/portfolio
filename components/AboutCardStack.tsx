@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { TextReveal } from "@/components/TextReveal";
 
 // This project statically pre-renders every route — useLayoutEffect
 // warns on that server pass even though nothing here depends on running
@@ -11,18 +12,6 @@ const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffec
 
 type CardData = {
   id: string;
-  color: string;
-  /** Title color, used at rest and (mostly) at expanded too — four of six
-   * cards genuinely share one value across both states, confirmed directly
-   * against each card's own resting AND expanded nodes (76:293/76:299 etc.);
-   * "prototype" and "details" are the two real exceptions, whose expanded
-   * nodes (76:315/76:325) both independently converge on the same new
-   * #ede3e9 rather than their own resting color — not a fetch glitch, since
-   * two unrelated cards landing on the identical value isn't a coincidence.
-   * This field always reflects the *current*, most-recently-confirmed
-   * color, so those two no longer match what an older pass had recorded
-   * for them at rest. */
-  textColor: string;
   text: string;
   /** Expanded-only body copy (Figma's "Card / Default" nodes, 33:9837 etc.)
    * — the resting card never had this content at all before; discovered
@@ -34,8 +23,8 @@ type CardData = {
   x: number;
   y: number;
   rotate: number;
-  /** Filename under public/videos/about-cards/ — unset renders the flat
-   * card color alone (Figma's own placeholder state) until wired up. */
+  /** Filename under public/videos/about-cards/ — unset renders the bare
+   * card surface (Figma's own placeholder state) until wired up. */
   video?: string;
 };
 
@@ -74,8 +63,6 @@ const CARD_RADIUS = 10; // --radius-m
 const CARDS: CardData[] = [
   {
     id: "learning",
-    color: "#f8ecd7",
-    textColor: "#544831",
     text: "What shaped me through the years",
     description:
       "I was raised by a painter and a sculptor. I learned that craft matters. My first design education didn’t come from software, it came from watching a painter and sculptor at work.",
@@ -86,12 +73,6 @@ const CARDS: CardData[] = [
   },
   {
     id: "prototype",
-    // Figma 76:268/76:315 — red now (#ee3334), not the old orange
-    // (#f83e00); textColor #ede3e9, not #ffffbc — confirmed on both the
-    // resting AND expanded nodes directly, not carried over from the
-    // much older #f83e00/#ffffbc pair this had before today's redesign.
-    color: "#ee3334",
-    textColor: "#ede3e9",
     text: "Foundation",
     // Figma 57:24536/76:315 — "...today: with curiosity, craftsmanship..."
     // (adds "with"), and "That foundation I got from my parents..." not
@@ -105,13 +86,6 @@ const CARDS: CardData[] = [
   },
   {
     id: "details",
-    // Figma 76:273 — purple now, not the old blue, and the title grew
-    // to "What do I care about" (was "I care about"). textColor #ede3e9,
-    // not #eceaf8 — an earlier pass landed a few hex digits off; 76:325's
-    // expanded node independently confirms #ede3e9 too (the same value
-    // Foundation's own title also converged on), which is what caught it.
-    color: "#6458c3",
-    textColor: "#ede3e9",
     text: "What do I care about",
     description: "The details people might never notice. A few pixels, the right word or a transition that feels just right.",
     x: 225,
@@ -121,8 +95,6 @@ const CARDS: CardData[] = [
   },
   {
     id: "workflows",
-    color: "#00f790",
-    textColor: "#004f00",
     text: "Loves a good design critique",
     description:
       "Good design gets better when you put it in front of other designers. I enjoy sharing work, challenging ideas and learning how others think.",
@@ -133,8 +105,6 @@ const CARDS: CardData[] = [
   },
   {
     id: "design",
-    color: "#211f1e",
-    textColor: "#f8ecd7",
     text: "Building design systems",
     description:
       "I have a thing for well-organised systems. For the past few years, I’ve been building them to help teams design and ship together.",
@@ -145,8 +115,6 @@ const CARDS: CardData[] = [
   },
   {
     id: "shipcode",
-    color: "#00a4c6",
-    textColor: "#0d0d0d",
     text: "Prototype with AI",
     description:
       "Things move fast. I used to connect messy Figma frames to prototype an idea. Now I design it, open Cursor or Claude, and make it real. Maybe soon I’ll push some code too.",
@@ -185,12 +153,6 @@ const SELECTED_VIDEO_H = 170;
 // font swap) had this as Gentium Book Plus serif; this newer, complete
 // re-check across all six supersedes that.
 const SELECTED_TITLE_TEXT = "font-sans font-extrabold text-[24px] leading-[28px] tracking-[-0.192px]";
-// Figma's own "elevation/subtle" effect style (DROP_SHADOW #17171766,
-// offset 0/1, radius 2) — only ever on the selected card. Both ends of
-// this string share the same offset/blur and differ only in alpha, so a
-// plain CSS transition on `box-shadow` interpolates it smoothly rather
-// than needing a separate opacity layer.
-const SELECTED_SHADOW = (alpha: number) => `0px 1px 2px 0px rgba(23,23,23,${alpha})`;
 // Figma 76:293 (and its five siblings, 76:268/76:273/76:278/76:283/
 // 76:288) — font-['PP_Neue_Montreal:Extrabold_Italic'], not this card's
 // former font-serif. "Extrabold Italic" is the actual font FILE selected
@@ -203,24 +165,6 @@ const SELECTED_SHADOW = (alpha: number) => `0px 1px 2px 0px rgba(23,23,23,${alph
 // for that weight, not from font-style at all.
 const RESTING_TEXT = "font-sans font-extrabold text-[16px] leading-[18px] tracking-[-0.128px]";
 
-// Figma's expanded description text isn't `card.textColor` at full
-// strength — it's that same color at 0.8 alpha (five of six expanded
-// nodes read exactly this; "design"'s own node says 0.5, but five
-// independent cards agreeing points to 0.8 being the real intended
-// value and "design" being the one not yet refreshed, same judgment
-// call as the divider-color and textColor corrections above). Baked
-// into the `color` value itself via this helper, not left to a
-// separate `opacity` — that CSS property is already spoken for by this
-// same paragraph's own open/close reveal transition (0 hidden -> 1
-// shown), so the 0.8 has to live in the color, not stack as a second
-// multiplied opacity on top of it.
-function withAlpha(hex: string, alpha: number) {
-  const n = parseInt(hex.replace("#", ""), 16);
-  const r = (n >> 16) & 255;
-  const g = (n >> 8) & 255;
-  const b = n & 255;
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-}
 const RESTING_PADDING = 8;
 
 // Selected card centers horizontally in the container and sits with its
@@ -379,7 +323,7 @@ export default function AboutCardStack() {
     return () => motionQuery.removeEventListener("change", updateMotion);
   }, []);
 
-  // Same hover-capability gate DotFieldCanvas.tsx already uses — a
+  // Same hover-capability gate Tag.tsx uses — a
   // touchscreen has no persistent "cursor" for the subtle hover-lift to
   // react to, and simulating it off a tap would just be a worse, laggier
   // version of the tap-to-open interaction touch already gets directly.
@@ -538,9 +482,13 @@ export default function AboutCardStack() {
     // being covered by it.
     <div
       ref={wrapperRef}
-      className="flex w-full items-start justify-center overflow-hidden pt-6"
+      // pb-10 + -mb-10: room below the cards for their drop shadows (the
+      // light theme's reaches ~36px down) so this box's overflow-hidden
+      // doesn't slice them off in a hard line; the negative margin cancels
+      // it out so the page spacing around this component is unchanged.
+      className="-mb-10 flex w-full items-start justify-center overflow-hidden pb-10 pt-6"
       style={{
-        height: (selectedId ? CONTAINER_EXPANDED_H : CONTAINER_H) * effectiveScale + 24, // +24 = pt-6
+        height: (selectedId ? CONTAINER_EXPANDED_H : CONTAINER_H) * effectiveScale + 24 + 40, // +24 = pt-6, +40 = pb-10
         transition: reducedMotion ? undefined : `height ${selectedId ? OPEN_MS : CLOSE_MS}ms ${EASE_OUT}`,
       }}
     >
@@ -672,7 +620,7 @@ function Card({
         height,
         padding,
         borderRadius: radius,
-        backgroundColor: card.color,
+        backgroundColor: "var(--card-surface)",
         // Fully opaque at all times except the one-time pre-mount
         // entrance fade (visible === false, before this card has ever
         // been revealed) — every other state (resting, hovered,
@@ -681,7 +629,7 @@ function Card({
         // occluding one another via z-index/geometry, not translucent
         // panels a neighbor can show through.
         opacity: reducedMotion || visible ? 1 : 0,
-        boxShadow: SELECTED_SHADOW(selected ? 0.4 : 0),
+        boxShadow: "var(--card-shadow)",
         // isolation: isolate gives this card its own stacking context so
         // nothing about a sibling's own z-index/blend behavior can reach
         // across into it — belt-and-suspenders alongside the opacity
@@ -730,7 +678,7 @@ function Card({
         <div
           className="relative w-full shrink-0 overflow-hidden rounded-[8px]"
           style={{
-            height: selected ? SELECTED_VIDEO_H : 60,
+            height: selected ? SELECTED_VIDEO_H : 76,
             transition: reducedMotion ? undefined : `height ${transitionMs}ms ${EASE_OUT}`,
           }}
         >
@@ -760,15 +708,23 @@ function Card({
             earlier pass hid this entirely on dimmed cards to paper over
             that collision; fixing the positions properly removed the
             actual cause, so the title stays. */}
-        <p
+        {/* Word-by-word blur reveal (TextReveal.tsx), starting just after
+            this card's own entrance fade (its `delay` + 180ms) so the
+            card lands first and its title arrives on top of it. Plays
+            once; select/deselect afterwards only transitions font-size
+            and colour on the wrapper, which the word spans inherit. */}
+        <TextReveal
+          as="p"
+          text={card.text}
+          delay={delay + 180}
+          stagger={45}
+          duration={600}
           className={`w-full break-words ${selected ? SELECTED_TITLE_TEXT : RESTING_TEXT}`}
           style={{
-            color: card.textColor,
+            color: "var(--color-text-primary)",
             transition: reducedMotion ? undefined : `font-size ${transitionMs}ms ${EASE_OUT}, color ${transitionMs}ms ${EASE_OUT}`,
           }}
-        >
-          {card.text}
-        </p>
+        />
         {/* Figma's six expanded "Card / Default" nodes all add this same
             hairline divider directly below the title — dropped for the
             same reason and at the same time as the resting card's own
@@ -802,7 +758,7 @@ function Card({
             aria-hidden={!selected}
             className="w-full min-h-0 overflow-hidden break-words font-sans text-[16px] leading-[normal] tracking-[-0.128px]"
             style={{
-              color: withAlpha(card.textColor, 0.8),
+              color: "var(--color-text-secondary)",
               opacity: selected ? 1 : 0,
               transform: `translateY(${selected ? 0 : 8}px)`,
               transition: reducedMotion

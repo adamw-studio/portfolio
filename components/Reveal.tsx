@@ -79,12 +79,8 @@ export function Reveal({
   mode = "scroll",
   className = "",
   style,
-  attrs,
 }: {
   children: ReactNode;
-  /** Extra attributes for the rendered tag — e.g. the data-story-node
-   * marker StoryLine.tsx looks for on section headings. */
-  attrs?: Record<`data-${string}`, string>;
   /** The real DOM tag this renders as — pass the tag the content would
    * have used anyway (e.g. "h1", "p"); Reveal adds a mask wrapper around
    * it, not a whole extra layer of meaningless divs where a heading
@@ -195,7 +191,7 @@ export function Reveal({
   const distanceVar = `var(--motion-text-distance-${tier})`;
 
   return (
-    <Tag ref={ref} className={className} style={{ display: "block", overflow: "hidden", ...style }} {...attrs}>
+    <Tag ref={ref} className={className} style={{ display: "block", overflow: "hidden", ...style }}>
       <span
         style={{
           display: "block",

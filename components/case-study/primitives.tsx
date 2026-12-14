@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { themedIcon } from "@/components/themedIcon";
 import { useTheme } from "@/components/ThemeContext";
 import { Reveal } from "@/components/Reveal";
+import { TextReveal } from "@/components/TextReveal";
 import { REVEAL_STAGGER_TIGHT } from "@/components/motion";
 
 /**
@@ -107,6 +108,25 @@ const HEADING_TIER: Record<HeadingSize, "heading" | "hero"> = {
 };
 
 export function Heading({ children, size = "md", className = "" }: { children: ReactNode; size?: HeadingSize; className?: string }) {
+  // Plain-string headings reveal word by word out of a soft blur (TextReveal);
+  // anything with inline markup keeps Reveal's block reveal.
+  if (typeof children === "string") {
+    const isMd = size === "md";
+    return (
+      <TextReveal
+        as="p"
+        text={children}
+        stagger={size === "xl" || size === "lg" ? 45 : 35}
+        duration={650}
+        className={
+          isMd
+            ? `font-sans font-semibold leading-[28px] text-text-primary ${className}`
+            : `font-sans font-semibold text-text-primary ${HEADING_SIZES[size]} ${className}`
+        }
+        style={isMd ? { fontSize: MD_HEADING_FONT_SIZE, letterSpacing: MD_HEADING_TRACKING } : undefined}
+      />
+    );
+  }
   if (size === "md") {
     return (
       <Reveal
@@ -124,9 +144,6 @@ export function Heading({ children, size = "md", className = "" }: { children: R
       as="p"
       tier={HEADING_TIER[size]}
       className={`font-sans font-semibold text-text-primary ${HEADING_SIZES[size]} ${className}`}
-      // Every "section" heading gets a branch + dot on the page's story
-      // line (components/case-study/StoryLine.tsx finds it by this marker).
-      attrs={size === "section" ? { "data-story-node": "" } : undefined}
     >
       {children}
     </Reveal>

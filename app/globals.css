@@ -22,6 +22,13 @@
      tone (#191919, lighter than its own #0d0d0d page) unchanged — that
      one was never the problem. */
   --color-bg-tertiary-solid: var(--color-bg-default);
+  /* Home page About cards (Figma 21:1457 light / 21:1335 dark): a neutral
+     surface with a floating shadow ("floating_light" / "raised_dark")
+     instead of the old per-card colours. */
+  --card-surface: #ffffff;
+  --card-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.059), 0 1px 2px rgba(0, 0, 0, 0.031), 0 4px 8px rgba(0, 0, 0, 0.039),
+    0 12px 24px rgba(0, 0, 0, 0.051);
   --color-text-primary: #0d0d0d;
   --color-text-secondary: rgba(13, 13, 13, 0.7);
   --color-text-subtle: rgba(13, 13, 13, 0.4);
@@ -127,6 +134,10 @@
   /* Same opaque pre-blend as :root's own, against this theme's own
      #0d0d0d base instead: 244*0.05 + 13*0.95 ≈ 25 per channel. */
   --color-bg-tertiary-solid: #191919;
+  --card-surface: #1e1e1e;
+  --card-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.09), 0 1px 1px rgba(0, 0, 0, 0.09), 0 0 0 1px rgba(255, 255, 255, 0.1),
+    inset 0 0 0 9999px rgba(0, 0, 0, 0.02), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   --color-text-primary: #f4f4f4;
   --color-text-secondary: rgba(244, 244, 244, 0.7);
   --color-text-subtle: rgba(244, 244, 244, 0.4);
@@ -205,77 +216,12 @@ body {
   display: none;
 }
 
-/* Page-wide dot-grid texture. Lives on ThemeProvider's own root div, not
-   body — every route renders its content inside that div, and it paints
-   an opaque bg-bg-default over the full page, which would otherwise hide
-   anything set on body underneath it.
-
-   The dot pattern itself lives on a ::before, not directly as this
-   element's own background-image — the horizontal fade below is a CSS
-   mask, and a mask applies to everything the masked element paints,
-   including its own background-color and (were it applied here) every
-   child. Isolating the dots onto a separate absolutely-positioned layer
-   keeps the mask scoped to just the dots, so the actual page content
-   layered on top stays at full opacity regardless of its position.
-
-   isolation: isolate is required, not optional, for that layering to work
-   at all: position:relative alone doesn't make this element a stacking
-   context, so the ::before's z-index:-1 (below) would otherwise escape
-   *past* it and get compared against an ancestor context instead —
-   landing underneath this element's own opaque bg-bg-default background
-   rather than between that background and its content, hiding the dots
-   entirely rather than just fading them in the middle. */
+/* ThemeProvider's root div. It used to carry a page-wide dot-grid texture
+   (a ::before layer, later a canvas); that's gone. position/isolation stay
+   so this remains a stacking context for anything layered inside it. */
 .page-dots {
   position: relative;
   isolation: isolate;
-}
-.page-dots::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  /* A single dot per 24px cell, not a full-bleed image — cheap (one
-     gradient, no extra paint layer or asset) and it tiles seamlessly at
-     any viewport size without a fixed source resolution. */
-  background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
-  background-size: 24px 24px;
-  /* Fades the dots out toward the horizontal center, where the page's
-     content column actually sits (it's always centered), and keeps them
-     at full strength in the wide side margins either side of it — so the
-     texture reads as background decoration in the margins without
-     competing with text readability in the column itself. Percentage-based
-     against the full viewport width rather than pixel-matched to the
-     688px column: it won't line up exactly at every viewport size, but a
-     content column is always centered, so a symmetric center-weighted
-     fade tracks it closely enough without needing JS to measure the
-     column itself. */
-  mask-image: linear-gradient(
-    to right,
-    black 0%,
-    black 12%,
-    rgba(0, 0, 0, 0.15) 30%,
-    rgba(0, 0, 0, 0.15) 70%,
-    black 88%,
-    black 100%
-  );
-  -webkit-mask-image: linear-gradient(
-    to right,
-    black 0%,
-    black 12%,
-    rgba(0, 0, 0, 0.15) 30%,
-    rgba(0, 0, 0, 0.15) 70%,
-    black 88%,
-    black 100%
-  );
-}
-/* DotFieldCanvas (below) takes over drawing entirely — same grid, same
-   fade — for capable pointers, adding cursor-reactive displacement the
-   CSS version can't do. Only added once that component confirms (hover:
-   hover) and (pointer: fine) and no prefers-reduced-motion, so touch and
-   reduced-motion visitors keep this plain, zero-JS version untouched. */
-.page-dots.dots-canvas-active::before {
-  display: none;
 }
 
 /* Divider.tsx's dashed rule, drawn as a repeating gradient instead of
@@ -410,98 +356,24 @@ body {
   animation: page-loading-spin 2.503s cubic-bezier(0.5, 0, 0.5, 1) infinite;
 }
 
-
-/* ---------------------------------------------------------------
-   Story line (components/case-study/StoryLine.tsx): the hairline that
-   draws itself down a project page's left gutter. The trunk's drawn
-   length is written by JS on scroll (inline stroke-dashoffset, 1:1,
-   deliberately NOT transitioned — a transition on a scrubbed value
-   would lag the scroll it reports); everything below is the part that
-   plays on its own: a branch stub that draws in, then a dot that fades
-   and scales in just after. Plain CSS transitions keyed off a data-on
-   flag, not keyframes, so scrolling back and forth retargets them
-   mid-flight instead of restarting. Strong ease-out, 160-200ms. Dots
-   start at scale 0.6, never 0.
-   --------------------------------------------------------------- */
-/* The trunk's stroke is a linear gradient set in StoryLine.tsx (fades in
-   from the top); only the stub takes the flat token colour. */
-.story-line__trunk {
-  stroke-width: 1;
+/* Browser autofill/suggestion paints its own pale-blue field and dark glyphs
+   over the input, which breaks PasswordGate's transparent-text + custom dot
+   row. Chrome ignores `background` here, so hold the autofill paint off
+   indefinitely and force the glyphs back to transparent. */
+.password-input:-webkit-autofill,
+.password-input:-webkit-autofill:hover,
+.password-input:-webkit-autofill:focus,
+.password-input:-webkit-autofill:active {
+  -webkit-text-fill-color: transparent;
+  caret-color: var(--color-text-secondary);
+  transition: background-color 600000s 0s;
 }
 
-.story-line__stub {
-  stroke: var(--color-border-subtle);
-  stroke-width: 1;
-}
-
-.story-line__stub {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  transition: stroke-dashoffset 160ms cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-/* Dot reveal: fade + scale in from 0.75 over 230ms (infinitegarden's own
-   end-dot reveal, measured: opacity 0 -> 1, scale .75 -> 1, .23s). */
-.story-line__dot {
-  fill: var(--color-text-subtle);
-  fill-opacity: var(--story-dot-pulse);
-  opacity: 0;
-  transform: scale(0.75);
-  transform-box: fill-box;
-  transform-origin: center;
-  transition:
-    opacity 230ms cubic-bezier(0.23, 1, 0.32, 1) 60ms,
-    transform 230ms cubic-bezier(0.23, 1, 0.32, 1) 60ms;
-}
-
-/* Heartbeat: every dot pulses in unison on a 2.4s loop — a quick rise to
-   full strength at 7% (168ms), an ease back down by 30% (720ms), then rest
-   for the remaining 70%. Same keyframe shape and timing as infinitegarden's
-   port dots (home-port-pulse, measured live). Their swing is 0.91 <-> 1
-   because their dots are solid black; ours are much fainter, so the swing
-   is wider (0.55 <-> 1) or it would be invisible. Drives fill-opacity via a
-   registered custom property (so it interpolates as a number) rather than
-   `opacity`, leaving `opacity` free for the reveal transition above.
-   Linear timing, as theirs: the shape is in the keyframes, not the curve. */
-@property --story-dot-pulse {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 1;
-}
-
-@keyframes story-dot-pulse {
-  0%,
-  30.01%,
-  100% {
-    --story-dot-pulse: 0.55;
-  }
-  7% {
-    --story-dot-pulse: 1;
-  }
-  30% {
-    --story-dot-pulse: 0.6;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .story-line__dot {
-    animation: story-dot-pulse 2.4s linear infinite;
-  }
-}
-
-.story-line__dot[data-on="true"],
-.story-line__node[data-on="true"] .story-line__dot {
-  opacity: 1;
-  transform: scale(1);
-}
-
-.story-line__node[data-on="true"] .story-line__stub {
-  stroke-dashoffset: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .story-line__stub,
-  .story-line__dot {
-    transition: none;
-  }
+/* CursorDot.tsx hides the native cursor only after it has mounted on a
+   fine-pointer device (it adds this class), so a failed hydration or a
+   touch device never ends up with no cursor. !important beats the
+   per-element cursor utilities (pointer on links, text on inputs). */
+html.has-cursor-dot,
+html.has-cursor-dot * {
+  cursor: none !important;
 }

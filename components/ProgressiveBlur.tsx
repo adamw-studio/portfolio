@@ -31,18 +31,30 @@ const LAYERS = [
   { blur: "backdrop-blur-[5px]", solid: 15, clear: 50 },
 ] as const;
 
-// `extend`: px the band runs past its parent's bottom edge. The fade-out
-// needs room to happen *below* the bar — if it only covered the bar itself
-// the blur would still be cut off at the bar's edge, just more gently.
-export function ProgressiveBlur({ extend = 0, className = "" }: { extend?: number; className?: string }) {
+// `extend`: px the band runs past its parent's far edge. The fade-out needs
+// room to happen *beyond* the bar — if it only covered the bar itself the
+// blur would still be cut off at the bar's edge, just more gently.
+// `edge`: which parent edge the band is anchored to. "top" (default) is
+// strongest at the top and fades downward (the Nav); "bottom" mirrors it,
+// strongest at the bottom edge and fading upward (BottomEdgeFade).
+export function ProgressiveBlur({
+  extend = 0,
+  edge = "top",
+  className = "",
+}: {
+  extend?: number;
+  edge?: "top" | "bottom";
+  className?: string;
+}) {
+  const toward = edge === "top" ? "to bottom" : "to top";
   return (
     <div
       aria-hidden
-      className={`pointer-events-none absolute inset-x-0 top-0 ${className}`}
-      style={{ bottom: -extend }}
+      className={`pointer-events-none absolute inset-x-0 ${className}`}
+      style={edge === "top" ? { top: 0, bottom: -extend } : { bottom: 0, top: -extend }}
     >
       {LAYERS.map(({ blur, solid, clear }) => {
-        const mask = `linear-gradient(to bottom, #000 0%, #000 ${solid}%, transparent ${clear}%)`;
+        const mask = `linear-gradient(${toward}, #000 0%, #000 ${solid}%, transparent ${clear}%)`;
         return <div key={blur} className={`absolute inset-0 ${blur}`} style={{ maskImage: mask, WebkitMaskImage: mask }} />;
       })}
     </div>

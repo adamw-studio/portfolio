@@ -1,27 +1,22 @@
 import Nav from "@/components/Nav";
+import BottomEdgeFade from "@/components/BottomEdgeFade";
+import OnTheSideGrid from "@/components/OnTheSideGrid";
 import { ThemeProvider } from "@/components/ThemeContext";
-import PlaygroundCanvas from "@/components/PlaygroundCanvas";
 
-// Deliberately no HomeFooter here — the canvas below is the entire
-// experience, full-bleed and its own self-contained space; a footer
-// breaking the bottom edge would undercut the "exhibition, not a page
-// you scroll to the end of" framing the whole thing is going for.
+// "On the side" (Figma 25:2470): a full-width grid of project stills under
+// the fixed Nav, replacing the old pannable canvas (PlaygroundCanvas.tsx and
+// its cards are still in the repo, just no longer rendered here). 87px from
+// the top is Figma's own offset below the bar; -mx-4 px-6 cancels the
+// ThemeProvider wrapper's px-4 so the grid sits 24px from the viewport
+// edges, the same inset as the nav and footer.
 export default function PlaygroundPage() {
   return (
     <ThemeProvider>
       <Nav />
-      {/* fixed inset-0, not flex-1: ThemeProvider's wrapper only gets real
-          height from its content's own natural size (every other page
-          has enough stacked content to force that height; Nav is `fixed`
-          and contributes none). With nothing else in flow here, a flex-1
-          child has no definite space to grow into and collapses to zero
-          height instead. Escaping to fixed positioning — the same move
-          Nav itself already makes — sidesteps that chain entirely and
-          guarantees the canvas is the full viewport regardless. Nav's own
-          z-20 keeps it painting above this despite the later DOM order. */}
-      <div className="fixed inset-0">
-        <PlaygroundCanvas />
-      </div>
+      <main className="-mx-4 px-6 pb-16 pt-[87px]">
+        <OnTheSideGrid />
+      </main>
+      <BottomEdgeFade />
     </ThemeProvider>
   );
 }

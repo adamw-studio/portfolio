@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { GeistMono } from "geist/font/mono";
 import localFont from "next/font/local";
 import "./globals.css";
+import CursorDot from "@/components/CursorDot";
 
 // Self-hosted (not next/font/google): this dev environment's sandboxed
 // process silently fails to fetch Google Fonts at build time (see the Geist
@@ -76,7 +77,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${neueMontreal.variable} ${GeistMono.variable} ${gentiumBasic.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {children}
+        <CursorDot />
+      </body>
     </html>
   );
 }

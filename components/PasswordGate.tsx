@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Image from "next/image";
 import Nav from "@/components/Nav";
 import { PlaygroundArchiveBall } from "@/components/PlaygroundArchiveBall";
@@ -24,6 +24,8 @@ import { PlaygroundArchiveBall } from "@/components/PlaygroundArchiveBall";
 // That matches what's actually being asked for here — a "this project
 // needs a password" prompt like the Figma prototype shows — not a secured
 // backend. Don't reuse this for anything that needs to stay confidential.
+const DOT_PITCH = 8;
+
 export function PasswordGate({
   password,
   storageKey,
@@ -48,6 +50,35 @@ export function PasswordGate({
   const [unlocked, setUnlocked] = useState(false);
   const [value, setValue] = useState("");
   const [error, setError] = useState(false);
+  // Dot pitch of the decorative row (6px dot + 2px gap, Figma's Frame 154).
+  // The real input's own masked bullets advance by whatever its font says
+  // (~5px here), so the native caret and click-to-place-caret drifted away
+  // from the drawn dots. Measuring the native advance once and padding it
+  // out to DOT_PITCH with letter-spacing keeps both on the same grid.
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [maskSpacing, setMaskSpacing] = useState<number | null>(null);
+
+  useLayoutEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    const probe = document.createElement("input");
+    probe.type = "password";
+    probe.value = "a".repeat(20);
+    Object.assign(probe.style, {
+      position: "absolute",
+      visibility: "hidden",
+      width: "0px",
+      padding: "0",
+      border: "0",
+      font: getComputedStyle(el).font,
+      letterSpacing: "0px",
+    });
+    document.body.appendChild(probe);
+    const advance = probe.scrollWidth / 20;
+    probe.remove();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (advance > 0) setMaskSpacing(DOT_PITCH - advance);
+  }, [unlocked]);
 
   useEffect(() => {
     try {
@@ -121,8 +152,12 @@ export function PasswordGate({
                     className={`relative flex w-full items-center gap-2 rounded-sm border border-border-subtle bg-bg-tertiary py-1 pl-2 focus-within:border-text-secondary ${value ? "pr-1" : "pr-2"}`}
                   >
                     <input
+                      ref={inputRef}
                       type="password"
-                      autoComplete="off"
+                      autoComplete="new-password"
+                      data-1p-ignore
+                      data-lpignore="true"
+                      data-form-type="other"
                       autoCorrect="off"
                       autoCapitalize="off"
                       spellCheck={false}
@@ -141,8 +176,13 @@ export function PasswordGate({
                       // its own comment) is the only masking the visitor
                       // actually sees, matching the geometry of Figma's Frame
                       // 154 (6px circles, 8px apart) without its fixed count.
-                      className="w-full min-w-0 bg-transparent font-sans text-[14px] leading-6 tracking-[-0.112px] text-transparent placeholder:text-text-disabled focus:outline-none"
-                      style={{ caretColor: "var(--color-text-secondary)" }}
+                      className="password-input w-full min-w-0 bg-transparent font-sans text-[14px] leading-6 tracking-[-0.112px] text-transparent placeholder:text-text-disabled focus:outline-none"
+                      style={{
+                        caretColor: "var(--color-text-secondary)",
+                        // Only once there's a value: the placeholder shares
+                        // this letter-spacing and shouldn't be stretched.
+                        letterSpacing: value && maskSpacing !== null ? `${maskSpacing}px` : undefined,
+                      }}
                     />
                     {/* Figma's Frame 154 is a fixed 14-dot image — a static
                         mockup of "some password is typed", not a literal

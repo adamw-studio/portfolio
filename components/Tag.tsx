@@ -96,8 +96,8 @@ import { playPaperRustle } from "@/components/sound/paperRustle";
  *
  * Touch has no hover at all, so on a touch device this entire effect
  * used to be permanently unreachable. canHover mirrors the
- * matchMedia("(hover: hover) and (pointer: fine)") gate DotFieldCanvas.tsx
- * already uses to tell a real pointer from a touchscreen; when it's
+ * matchMedia("(hover: hover) and (pointer: fine)") gate
+ * to tell a real pointer from a touchscreen; when it's
  * false, tapping the pill toggles a `tapped` boolean instead (mirroring
  * the CSS-hover/focus timing/easing exactly via a third
  * group-data-[tapped=true]: variant alongside every existing

@@ -1,7 +1,6 @@
 import Nav from "@/components/Nav";
 import BottomEdgeFade from "@/components/BottomEdgeFade";
 import HomeFooter from "@/components/HomeFooter";
-import { StoryLine } from "@/components/case-study/StoryLine";
 import DocumentaryLongForm from "@/components/case-study/documentary/DocumentaryLongForm";
 
 // Rebuilt as one long scrolling page (Figma 165:2761) — see
@@ -17,13 +16,7 @@ export default function DocumentaryCaseStudyBody() {
   return (
     <>
       <Nav label="Symphony of Disorder" />
-      {/* relative isolate: gives StoryLine's -z-10 a stacking context of
-          its own, so the line paints above the page background but behind
-          every piece of content. */}
-      <div className="relative isolate">
-        <StoryLine />
-        <DocumentaryLongForm />
-      </div>
+      <DocumentaryLongForm />
       <HomeFooter />
       <BottomEdgeFade />
     </>

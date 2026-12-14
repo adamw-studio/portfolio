@@ -1,7 +1,6 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import DotFieldCanvas from "@/components/DotFieldCanvas";
 
 type Theme = "dark" | "light";
 
@@ -59,7 +58,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme }}>
       <div className={`page-dots flex flex-1 flex-col bg-bg-default px-4 ${theme === "dark" ? "theme-dark" : ""}`}>
-        <DotFieldCanvas />
         {children}
       </div>
     </ThemeContext.Provider>

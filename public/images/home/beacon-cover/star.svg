@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="762.124" height="715.634" viewBox="0 0 762.124 715.634" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path id="Star 7" d="M381.062 0L421.479 319.865L762.124 357.817L421.479 395.769L381.062 715.634L340.644 395.769L0 357.817L340.644 319.865L381.062 0Z" fill="url(#paint0_radial_0_319)"/>
+<defs>
+<radialGradient id="paint0_radial_0_319" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(394.346 -207.262) rotate(90) scale(1020.71 1087.02)">
+<stop offset="0.355769" stop-color="#0D0D0D"/>
+<stop offset="0.567308" stop-color="#1F1F1F"/>
+<stop offset="1" stop-color="#121212" stop-opacity="0.3"/>
+</radialGradient>
+</defs>
+</svg>

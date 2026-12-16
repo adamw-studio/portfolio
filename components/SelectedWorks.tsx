@@ -52,15 +52,10 @@ const PROJECTS: Project[] = [
     description: "From rigid workflow to AI co-pilot: rebuilding Beacon around conversation",
     role: "Lead designer",
     year: "2026",
-    // Figma 247:1046 ("Beacon Project Thumbnail") replaces the old
-    // backdrop photo with Beacon's own painterly onboarding landscape —
-    // the same background art the case study's own "So where are we
-    // now?" carousels already use (identical asset). BeaconComposer
-    // (rendered just below, keyed off project.id === "beacon") already
-    // matches this node's glass "Let's create a new workspace" panel —
-    // only the backdrop itself needed to change, not that component.
-    backdropSrc: "/images/home/beacon-home-cover.jpg",
-    backdropAlt: "A painterly coastal landscape, the same backdrop Beacon's own onboarding flow uses",
+    // Figma 50:6352 / 50:5896: no backdrop photo any more — Beacon's
+    // cover is its own dark stage with the animated composer
+    // (BeaconComposer, rendered below keyed off project.id === "beacon"),
+    // which paints its own background.
     linked: true,
   },
   {
@@ -157,17 +152,7 @@ function ProjectCover({ project }: { project: Project }) {
         <Image src={project.backdropSrc} alt={project.backdropAlt ?? ""} fill className="object-cover" sizes="688px" />
       )}
       {project.id === "design-system" && <DesignSystemCollage />}
-      {/* Figma 356:1192's own composition over Beacon's cover: a flat 20%
-          black wash between the photo and the composer, there
-          specifically so the composer's white text/borders read against
-          a busy backdrop — not something the other projects need, since
-          none of them layer UI on top of their image. */}
-      {project.id === "beacon" && (
-        <>
-          <div aria-hidden className="absolute inset-0 bg-black/20" />
-          <BeaconComposer />
-        </>
-      )}
+      {project.id === "beacon" && <BeaconComposer />}
       {project.comingSoon && <ComingSoonBadge color={project.comingSoonColor} />}
     </div>
   );

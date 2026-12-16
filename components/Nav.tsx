@@ -163,17 +163,17 @@ function Segmented({
   );
 }
 
-// Case-study pages keep their own quiet project label and back arrow
-// (Figma 325:241 / 177:4238) — the new bar replaces the date widget with
-// the logo, but a project page still needs a way back and a title.
-const projectLabel = "px-2 text-[14px] font-medium leading-[18px] tracking-[-0.035px] text-text-subtle";
-const backButtonClasses =
-  "flex shrink-0 items-center justify-center rounded-full border border-border-subtle px-2.5 py-1.5 transition-transform duration-100 active:scale-95";
+// Project pages (`label` set) show just the logo and the theme toggle
+// (Figma 51:7399): the logo is the way home, and there is no project name or
+// back arrow any more.
 
-export default function Nav({ label }: { label?: string } = {}) {
+// `active` forces which tab reads as current (an href from `links`) for a page
+// that belongs to a section without living at its path — the locked Beacon
+// screen is a Work page, but its URL is /work/beacon.
+export default function Nav({ label, active }: { label?: string; active?: string } = {}) {
   const pathname = usePathname();
   const { theme, toggleTheme } = useTheme();
-  const activeLink = links.find((l) => isActiveHref(pathname, l.activeMatch))?.href ?? "";
+  const activeLink = active ?? links.find((l) => isActiveHref(pathname, l.activeMatch))?.href ?? "";
 
   return (
     // Fixed, not sticky: nothing here has spare ancestor height for
@@ -184,11 +184,6 @@ export default function Nav({ label }: { label?: string } = {}) {
     <div className="fixed inset-x-0 top-0 z-20 flex items-center justify-between gap-4 px-6 py-3">
       <ProgressiveBlur extend={28} className="-z-10" />
       <div className="flex items-center gap-3">
-        {label && (
-          <Link href="/" aria-label="Back to home" className={backButtonClasses}>
-            <Image src="/images/home/work-back-arrow.svg" alt="" width={16} height={16} className={themedIcon} />
-          </Link>
-        )}
         {/* The logomark is a black glyph (unlike the near-white icon
             exports themedIcon assumes), so it inverts in dark mode only. */}
         <Link href="/" aria-label="Home" className="block shrink-0 transition-transform duration-100 active:scale-95">
@@ -204,12 +199,12 @@ export default function Nav({ label }: { label?: string } = {}) {
       </div>
 
       <div className="flex items-center gap-3">
-        {label ? (
-          <span className={projectLabel}>{label}</span>
-        ) : (
+        {/* Project pages (`label` set) show no title any more: just the back
+            arrow, the logo and the theme toggle. */}
+        {!label && (
           <Segmented as="nav" id="primary" activeKey={activeLink} aria-label="Primary" className="gap-2">
             {links.map((link) => {
-              const active = isActiveHref(pathname, link.activeMatch);
+              const active = link.href === activeLink;
               return (
                 <Link
                   key={link.href}

@@ -13,12 +13,12 @@ import CreditsCollageCard from "@/components/case-study/documentary/CreditsColla
 // the identical window-portrait photo closing out both rows — reported
 // live as one too many, so this row's own copy of it is dropped; the
 // photo still closes the first row (WorkInProgressRow.tsx).
-const ALIGN_INSET = "max(1rem, calc((100vw - 512px) / 2))";
+const ALIGN_INSET = "max(1rem, calc((100vw - 664px) / 2))";
 
 export default function ContributionsRow() {
   return (
     <div className="flex w-full flex-col gap-3">
-      <div className="w-full max-w-[512px]" style={{ marginInline: "auto" }}>
+      <div className="w-full max-w-[664px]" style={{ marginInline: "auto" }}>
         <Eyebrow>[ Contributions ]</Eyebrow>
       </div>
       <CardRow

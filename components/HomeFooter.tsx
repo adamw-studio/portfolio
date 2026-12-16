@@ -1,63 +1,87 @@
-const textStyle = "text-[14px] leading-4 tracking-[-0.112px]";
+"use client";
+
+import { useEffect, useState } from "react";
+import { BUDAPEST_TZ } from "@/components/budapestClock";
+
+// Figma 51:6464 — one row: "Adam Weber", a 1px divider and a live clock on
+// the left; Email / Instagram / Are.na / CV on the right. 14px/22px Regular
+// in text-primary throughout, 22px between items.
+//
+// The clock is Budapest's wall time (the same "this is MY clock, not the
+// visitor's" rule as budapestClock.ts), with seconds, ticking once a second.
+// It starts empty and fills in after mount — the server has no reliable
+// "now" for a statically pre-rendered page — and the placeholder holds the
+// slot's width so the row doesn't jump.
+//
+// CV has no URL yet: set `href` below and it becomes a link.
+// Until then it renders as plain text, not dead "#" links.
+const LINKS: { label: string; href?: string; external?: boolean }[] = [
+  { label: "Email", href: "mailto:weberadam54@gmail.com" },
+  { label: "Instagram", href: "https://www.instagram.com/awds.lab/?hl=en", external: true },
+  { label: "Are.na", href: "https://www.are.na/adam-weber", external: true },
+  { label: "CV", href: undefined, external: true },
+];
+
+const TIME_FORMAT = new Intl.DateTimeFormat("en-US", {
+  timeZone: BUDAPEST_TZ,
+  hour: "numeric",
+  minute: "2-digit",
+  second: "2-digit",
+});
+
+const textStyle = "text-[14px] leading-[22px] tracking-[-0.035px] text-text-primary";
+
+function Clock() {
+  const [now, setNow] = useState<Date | null>(null);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setNow(new Date());
+    const id = window.setInterval(() => setNow(new Date()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  return (
+    <span suppressHydrationWarning className="inline-block min-w-[69px] tabular-nums" aria-label="Local time in Budapest">
+      {now ? TIME_FORMAT.format(now) : " "}
+    </span>
+  );
+}
 
 /**
- * Site footer — one row, mirroring the Nav's own bar: full-bleed with the
- * same 24px side padding (Nav.tsx's px-6), "Adam Weber @2026 All Rights
- * reserved" flush to the left edge, "Budapest Hungary" flush to the right.
- * Reported live as "make the footer similar as the header" — it used to
- * sit inside a centered 688px column (home) or the 512px narrative column
- * (each project page's own copy), so its two halves floated in from the
- * viewport edges while the header's controls sat right at them.
- *
- * Shared by the home page and all four project pages (Beacon, Robotics,
- * Documentary, Monday), which used to carry four identical local Footer.tsx
- * copies sized to their own column width — that reason is gone now that the
- * footer no longer lives inside a column at all, so those copies are
- * removed, not left alongside. Each page renders it as its own <footer>
- * outside the page's content column.
- *
- * No client-side state (the old email-copy pill was removed on direct
- * instruction, "remove the input field"), so this stays a plain server
- * component. Not to be confused with components/Footer.tsx, the /work
- * page's own (differently designed) footer.
+ * Site footer, shared by the home page and the four project pages. Full-bleed
+ * (-mx-4 cancels the ThemeProvider wrapper's px-4) on Figma's 48px side inset
+ * (24px on a phone), and `relative z-20` so it stays above BottomEdgeFade's
+ * blur at the very bottom edge. `clearPager` adds room under it, below md, for the fixed
+ * Close / Next pill on project pages (from md up the pill shares its row). The two halves wrap onto separate lines when
+ * they don't fit side by side, the right half staying flush right.
  */
-export default function HomeFooter() {
+export default function HomeFooter({ clearPager = false }: { clearPager?: boolean }) {
   return (
-    // px-6 with -mx-4: the page wrapper (ThemeContext's page-dots div) pads
-    // every page by 16px a side, but the Nav is fixed and so sits outside
-    // it at a plain 24px — without -mx-4 the footer landed at 16+24 = 40px
-    // from the edges, visibly inset from the header it's meant to mirror
-    // (measured live: back button at 24px, footer text at 40px). -mx-4
-    // cancels the wrapper's padding so both sit at exactly 24px, lining up
-    // with the header's back button / theme toggle above them. No w-full:
-    // a block with negative side margins only widens when its width is
-    // auto.
-    //
-    // relative z-20: BottomEdgeFade (fixed, z-10, 75px tall, solid page
-    // background at the very bottom edge plus a blur) sits over the last
-    // 75px of the viewport — with the footer now only 24px from the bottom
-    // it landed squarely inside that fade, so scrolled to the end its text
-    // rendered dimmed and blurred. Lifting it above the overlay keeps it
-    // crisp; the fade still does its job for everything scrolling behind. pb-6 (24px), not the old pb-[100px]: that value cleared
-    // a fixed bottom-center nav pill this site no longer has; reported live
-    // as wanting the footer to sit at the screen's bottom edge with real
-    // (not leftover-from-history) breathing room.
-    <footer className="relative z-20 -mx-4 px-6 pb-6">
-      {/* flex-wrap + whitespace-nowrap + ml-auto on the right half: on a
-          phone (343px of content) both halves together are wider than the
-          row, and without this each one squeezed itself into two lines
-          ("Adam / Weber", "@2026 All / Rights reserved"). Now each half
-          stays on one line and, only when they don't fit side by side, the
-          right half drops to its own line, still flush right. */}
-      <div className={`flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-1 ${textStyle}`}>
-        <div className="flex items-start gap-2 whitespace-nowrap">
-          <p className="text-text-primary">Adam Weber</p>
-          <p className="text-text-secondary">@2026 All Rights reserved</p>
+    <footer className={`relative z-20 -mx-4 px-6 md:px-12 ${clearPager ? "pb-[72px] md:pb-6" : "pb-6"}`}>
+      <div className={`flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2 ${textStyle}`}>
+        <div className="flex items-center gap-[22px] whitespace-nowrap">
+          <p>Adam Weber</p>
+          <span aria-hidden className="h-6 w-px bg-border-subtle" />
+          <Clock />
         </div>
-        <div className="ml-auto flex items-center justify-end gap-2 whitespace-nowrap">
-          <p className="text-text-primary">Budapest</p>
-          <p className="text-text-secondary">Hungary</p>
-        </div>
+        <ul className="ml-auto flex items-center gap-[22px] whitespace-nowrap">
+          {LINKS.map(({ label, href, external }) => (
+            <li key={label}>
+              {href ? (
+                <a
+                  href={href}
+                  {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                  className="transition-opacity duration-150 hover:opacity-60"
+                >
+                  {label}
+                </a>
+              ) : (
+                <span>{label}</span>
+              )}
+            </li>
+          ))}
+        </ul>
       </div>
     </footer>
   );

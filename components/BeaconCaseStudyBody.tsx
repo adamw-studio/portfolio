@@ -1,6 +1,7 @@
 import Nav from "@/components/Nav";
 import BottomEdgeFade from "@/components/BottomEdgeFade";
 import HomeFooter from "@/components/HomeFooter";
+import ProjectPager from "@/components/ProjectPager";
 import BeaconLongForm from "@/components/case-study/beacon/BeaconLongForm";
 
 // The actual case-study content, split out from BeaconCaseStudy.tsx so it
@@ -45,7 +46,8 @@ export default function BeaconCaseStudyBody() {
     <>
       <Nav label="Beacon" />
       <BeaconLongForm />
-      <HomeFooter />
+      <HomeFooter clearPager />
+      <ProjectPager current="beacon" />
       <BottomEdgeFade />
     </>
   );

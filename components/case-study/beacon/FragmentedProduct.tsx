@@ -1,17 +1,10 @@
-import { Heading, BodyCopy, Exhibit } from "@/components/case-study/primitives";
+import { BodyCopy, Exhibit } from "@/components/case-study/primitives";
+import { Section, Prose } from "@/components/case-study/Section";
 
-// Same swap as HowItStarted.tsx's own "Portfolio" diagram, on the same
-// instruction, applied here to this section's own "Cosmos DS" diagram:
-// the hand-built pill+arrow composition is replaced by a single flat
-// exhibit image with two real theme-specific exports (transparent
-// PNGs — dark ink for light theme, light ink for dark theme).
 export default function FragmentedProduct() {
   return (
-    <div className="flex w-full max-w-[512px] flex-col gap-2">
-      <Heading size="section" className="tracking-[-0.8px]">
-        A fragmented product
-      </Heading>
-      <div className="flex w-full flex-col gap-4">
+    <Section title="A fragmented product">
+      <Prose>
         <BodyCopy>
           When I took ownership of the product, it lacked a clear and consistent design direction. Several designers
           had contributed to it intermittently between client projects, resulting in fragmented pattern and
@@ -22,13 +15,13 @@ export default function FragmentedProduct() {
           three products. This gave us a shared foundation for implementing components, interaction patterns and
           experiences consistently across the product suite.
         </BodyCopy>
-        <Exhibit
-          src="/images/home/beacon-cosmos-ds-diagram-light.png"
-          darkSrc="/images/home/beacon-cosmos-ds-diagram-dark.png"
-          alt="Diagram showing Cosmos DS fanning out into three design systems: Athena DS, Metis DS, and Pantheon DS"
-          frame={false}
-        />
-      </div>
-    </div>
+      </Prose>
+      <Exhibit
+        src="/images/home/beacon-cosmos-ds-diagram-light.png"
+        darkSrc="/images/home/beacon-cosmos-ds-diagram-dark.png"
+        alt="Diagram showing Cosmos DS fanning out into three design systems: Athena DS, Metis DS, and Pantheon DS"
+        frame={false}
+      />
+    </Section>
   );
 }

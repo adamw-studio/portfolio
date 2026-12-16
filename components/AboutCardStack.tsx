@@ -66,9 +66,9 @@ const CARDS: CardData[] = [
     text: "What shaped me through the years",
     description:
       "I was raised by a painter and a sculptor. I learned that craft matters. My first design education didn’t come from software, it came from watching a painter and sculptor at work.",
-    x: 10,
-    y: 21,
-    rotate: -7.55,
+    x: 18.75,
+    y: 23.47,
+    rotate: -15,
     video: "about-card-learning.mp4",
   },
   {
@@ -79,18 +79,18 @@ const CARDS: CardData[] = [
     // "The foundation...", adding back who it came from.
     description:
       "That foundation I got from my parents continues to shape how I approach designing today: with curiosity, craftsmanship and a deep respect for the people who touch, feel or use the things I design.",
-    x: 123,
-    y: 23,
-    rotate: 5.09,
+    x: 131.68,
+    y: 25.92,
+    rotate: 11.02,
     video: "about-card-prototype.mp4",
   },
   {
     id: "details",
     text: "What do I care about",
     description: "The details people might never notice. A few pixels, the right word or a transition that feels just right.",
-    x: 225,
-    y: 6,
-    rotate: -5.68,
+    x: 233.45,
+    y: 8.51,
+    rotate: -8.28,
     video: "about-card-details.mp4",
   },
   {
@@ -98,8 +98,8 @@ const CARDS: CardData[] = [
     text: "Loves a good design critique",
     description:
       "Good design gets better when you put it in front of other designers. I enjoy sharing work, challenging ideas and learning how others think.",
-    x: 315,
-    y: 26,
+    x: 323.45,
+    y: 28.51,
     rotate: 0,
     video: "about-card-workflows.mp4",
   },
@@ -108,9 +108,9 @@ const CARDS: CardData[] = [
     text: "Building design systems",
     description:
       "I have a thing for well-organised systems. For the past few years, I’ve been building them to help teams design and ship together.",
-    x: 415,
-    y: 26,
-    rotate: 10.05,
+    x: 423.45,
+    y: 28.51,
+    rotate: 8.3,
     video: "about-card-design.mp4",
   },
   {
@@ -118,18 +118,19 @@ const CARDS: CardData[] = [
     text: "Prototype with AI",
     description:
       "Things move fast. I used to connect messy Figma frames to prototype an idea. Now I design it, open Cursor or Claude, and make it real. Maybe soon I’ll push some code too.",
-    x: 525,
-    y: 26,
+    x: 533.75,
+    y: 28.47,
     rotate: 0,
     video: "about-card-shipcode.mp4",
   },
 ];
 
-// Bounding box of all six cards' *rotated* extents (not the sum of their
-// unrotated boxes) — rightmost is card 5's flat right edge (525+130=655),
-// bottommost is card 6's rotated wrapper bottom (15.94+182.205≈198).
-const CONTAINER_W = 655;
-const CONTAINER_H = 199;
+// Bounding box of all six cards' *rotated* extents (Figma 21:1408, 663.75 x
+// 199.54) — rightmost is the last card's flat right edge (533.75+130),
+// bottommost is the first card's rotated wrapper bottom. Card positions and
+// tilts below are Figma 21:1335's (the stronger -15/11/-8/8° fan).
+const CONTAINER_W = 663.75;
+const CONTAINER_H = 199.54;
 
 // Expanded-card size — Figma's own literal numbers (node 37:10045,
 // "Card / Default" 34:10015), not a scaled-up version of the resting

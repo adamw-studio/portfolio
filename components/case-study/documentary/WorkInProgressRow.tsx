@@ -49,12 +49,12 @@ const IMAGES = [
 // Same inset-based centering as Beacon's own KeyFindingsRow — see that
 // file's own comment for why this is passed to CardRow rather than
 // letting the row center itself independently.
-const ALIGN_INSET = "max(1rem, calc((100vw - 512px) / 2))";
+const ALIGN_INSET = "max(1rem, calc((100vw - 664px) / 2))";
 
 export default function WorkInProgressRow() {
   return (
     <div className="flex w-full flex-col gap-3">
-      <div className="w-full max-w-[512px]" style={{ marginInline: "auto" }}>
+      <div className="w-full max-w-[664px]" style={{ marginInline: "auto" }}>
         <Eyebrow>[ Some work in-progress images ]</Eyebrow>
       </div>
       <CardRow

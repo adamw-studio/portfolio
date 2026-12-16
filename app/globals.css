@@ -1,12 +1,56 @@
 @import "tailwindcss";
 
+/* Colour variables from the Foundation / UI-2 design system (Figma file
+   kbpJA5WJuwYrHwFLbLKCG4, "Colors" collection), under their Figma names
+   (✦/bg/default/default -> --ds-bg-default-default, and so on). Values are
+   the ones Figma resolves for each variable: light here, dark under
+   .theme-dark below. The site's own tokens (--color-bg-default, --color-
+   text-primary, ...) are aliases of these, so a change to the design system
+   lands in one place. Variables only read in light in the file (hover, the
+   status colours) keep that value in dark too. */
 :root {
-  --background: #f4f4f4;
-  --foreground: #0d0d0d;
+  --ds-text-default-default: #000000e5;
+  --ds-text-default-secondary: #00000080;
+  --ds-text-default-inverse: #ffffff;
+  --ds-icon-default-default: #000000e5;
+  --ds-icon-default-secondary: #00000080;
+  --ds-bg-default-default: #ffffff;
+  --ds-bg-default-secondary: #f5f5f5;
+  --ds-bg-default-hover: #e6e6e6;
+  --ds-bg-default-hover-light: #f5f5f5;
+  --ds-bg-default-inverse: #111111;
+  --ds-bg-default-inverse-hover: #1e1e1e;
+  --ds-bg-disabled-secondary: #b3b3b3;
+  --ds-border-default-default: #e6e6e6;
+  --ds-bg-danger-default: #f24822;
+  --ds-bg-danger-hover: #dc3412;
+  --ds-text-danger-default: #dc3412;
+  --ds-bg-success-default: #009951;
+  --ds-bg-success-hover: #14ae5c;
+  --ds-text-success-default: #009951;
+  --ds-text-warning-default: #b86200;
+}
+.theme-dark {
+  --ds-text-default-default: #ffffff;
+  --ds-text-default-secondary: #ffffffb2;
+  --ds-icon-default-default: #ffffff;
+  --ds-icon-default-secondary: #ffffffb2;
+  --ds-bg-default-default: #111111;
+  --ds-bg-default-secondary: #1e1e1e;
+  --ds-bg-default-tertiary: #1e1e1e;
+  --ds-border-default-default: #2c2c2c;
+}
 
-  /* Design tokens synced from Figma (light / Work page defaults) */
-  --color-bg-default: #f4f4f4;
-  --color-bg-secondary: rgba(13, 13, 13, 0.05);
+:root {
+  --background: var(--ds-bg-default-default);
+  --foreground: var(--ds-text-default-default);
+
+  /* Design tokens: the neutrals alias the design system's variables above;
+     the translucent ones (bg-tertiary, text-subtle, text-disabled,
+     border-disabled) are the portfolio file's own, which the design system
+     has no equivalent for. */
+  --color-bg-default: var(--ds-bg-default-default);
+  --color-bg-secondary: var(--ds-bg-default-secondary);
   --color-bg-tertiary: rgba(13, 13, 13, 0.05);
   /* The case-study cards' own opaque surface — literally bg-default in
      light theme, on direct instruction: every attempt at a distinct
@@ -23,14 +67,12 @@
      one was never the problem. */
   --color-bg-tertiary-solid: var(--color-bg-default);
   /* Home page About cards (Figma 21:1457 light / 21:1335 dark): a neutral
-     surface with a floating shadow ("floating_light" / "raised_dark")
+     surface with a raised shadow ("raised_light" / "raised_dark")
      instead of the old per-card colours. */
-  --card-surface: #ffffff;
-  --card-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.059), 0 1px 2px rgba(0, 0, 0, 0.031), 0 4px 8px rgba(0, 0, 0, 0.039),
-    0 12px 24px rgba(0, 0, 0, 0.051);
-  --color-text-primary: #0d0d0d;
-  --color-text-secondary: rgba(13, 13, 13, 0.7);
+  --card-surface: var(--ds-bg-default-default);
+  --card-shadow: 0 0 0 1px rgba(0, 0, 0, 0.059), 0 1px 1px rgba(0, 0, 0, 0.031), 0 2px 4px rgba(0, 0, 0, 0.031);
+  --color-text-primary: var(--ds-text-default-default);
+  --color-text-secondary: var(--ds-text-default-secondary);
   --color-text-subtle: rgba(13, 13, 13, 0.4);
   --color-text-link: #007be5;
   /* Password-gate placeholder text (Figma 304:9017, "Enter password"),
@@ -39,11 +81,11 @@
      own text/text-disabled is #f4f4f433, i.e. 0x33/255 ≈ 0.2). */
   --color-text-disabled: rgba(13, 13, 13, 0.2);
   --color-border-disabled: rgba(13, 13, 13, 0.05);
-  --color-border-subtle: rgba(13, 13, 13, 0.1);
+  --color-border-subtle: var(--ds-border-default-default);
   /* Same numeric value as text-subtle — Figma just names this role
      "icon/icon-subtle" when it's used as an icon/graphic fill rather than
      text, e.g. the opened nav's MenuItemV2 decorative accent (239:13579). */
-  --color-icon-subtle: rgba(13, 13, 13, 0.4);
+  --color-icon-subtle: var(--ds-icon-default-secondary);
   /* Page-wide dot-grid texture (body, below). Same "tinted toward
      foreground, low alpha" formula as border-subtle/icon-subtle above —
      it's what makes a single color read as "light gray" against both a
@@ -122,29 +164,29 @@
 /* Dark theme, scoped to the Home page (node 100:880 / 194:503) rather than
    global — the Work page stays on the light tokens above. */
 .theme-dark {
-  --background: #0d0d0d;
-  --foreground: #f4f4f4;
-  --color-bg-default: #0d0d0d;
+  --background: var(--ds-bg-default-default);
+  --foreground: var(--ds-text-default-default);
+  --color-bg-default: var(--ds-bg-default-default);
   /* Verified against Figma's actual variable definitions (get_variable_defs)
      rather than the inline code-gen fallbacks, which have been unreliable/
      inconsistent between fetches: bg/bg-secondary = #f4f4f41a (~10% opacity),
      bg/bg-tertiary = #f4f4f40d (~5% opacity). Previously had these swapped. */
-  --color-bg-secondary: rgba(244, 244, 244, 0.1);
+  --color-bg-secondary: var(--ds-bg-default-secondary);
   --color-bg-tertiary: rgba(244, 244, 244, 0.05);
   /* Same opaque pre-blend as :root's own, against this theme's own
      #0d0d0d base instead: 244*0.05 + 13*0.95 ≈ 25 per channel. */
-  --color-bg-tertiary-solid: #191919;
-  --card-surface: #1e1e1e;
+  --color-bg-tertiary-solid: var(--ds-bg-default-tertiary);
+  --card-surface: var(--ds-bg-default-secondary);
   --card-shadow:
     0 2px 4px rgba(0, 0, 0, 0.09), 0 1px 1px rgba(0, 0, 0, 0.09), 0 0 0 1px rgba(255, 255, 255, 0.1),
     inset 0 0 0 9999px rgba(0, 0, 0, 0.02), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  --color-text-primary: #f4f4f4;
-  --color-text-secondary: rgba(244, 244, 244, 0.7);
+  --color-text-primary: var(--ds-text-default-default);
+  --color-text-secondary: var(--ds-text-default-secondary);
   --color-text-subtle: rgba(244, 244, 244, 0.4);
   --color-text-disabled: rgba(244, 244, 244, 0.2);
   --color-border-disabled: rgba(244, 244, 244, 0.05);
-  --color-border-subtle: rgba(244, 244, 244, 0.1);
-  --color-icon-subtle: rgba(244, 244, 244, 0.4);
+  --color-border-subtle: var(--ds-border-default-default);
+  --color-icon-subtle: var(--ds-icon-default-secondary);
   --dot-color: rgba(244, 244, 244, 0.08);
   --icon-cream: #fff1b5;
   --tag-icon-bg: #a16ea9;
@@ -351,6 +393,36 @@ body {
 html.has-cursor-dot,
 html.has-cursor-dot * {
   cursor: none !important;
+}
+
+/* Beacon cover (BeaconComposer.tsx): the stage's palette, light by default and
+   dark under .theme-dark, so the cover follows the site theme. Dark values are
+   Figma's literal ones (50:6352); light is the same layering inverted — a white
+   stage, the composer's outer shell a step darker than its inner field, hairlines
+   and chips as low-alpha black instead of low-alpha grey. */
+.beacon-cover {
+  --bc-stage: #ffffff;
+  --bc-shell: #f7f7f7;
+  --bc-line: rgba(0, 0, 0, 0.04);
+  --bc-shell-line: rgba(0, 0, 0, 0.05);
+  --bc-text: #171717;
+  --bc-dim: #5f5f5f;
+  --bc-placeholder: #9b9b9b;
+  --bc-chip: rgba(0, 0, 0, 0.05);
+  --bc-send: #e6e6e6;
+  --bc-icon-filter: brightness(0.55);
+}
+.theme-dark .beacon-cover {
+  --bc-stage: #070707;
+  --bc-shell: #171717;
+  --bc-line: #2e2e2e94;
+  --bc-shell-line: #2e2e2e99;
+  --bc-text: #f8f8f8;
+  --bc-dim: #b4b4b4;
+  --bc-placeholder: #646464;
+  --bc-chip: #2e2e2e4d;
+  --bc-send: #2e2e2e;
+  --bc-icon-filter: none;
 }
 
 /* Beacon cover's background star (BeaconComposer.tsx): a slow sway around

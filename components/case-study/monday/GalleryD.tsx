@@ -23,7 +23,7 @@ import { GalleryCard } from "@/components/case-study/monday/GalleryCard";
 // Eyebrow caption already needed a wrapping div here, which happens to
 // have no `items-center` of its own (default align-items: stretch) —
 // this file just needed that same plain wrapper, not a caption.
-const ALIGN_INSET = "max(1rem, calc((100vw - 512px) / 2))";
+const ALIGN_INSET = "max(1rem, calc((100vw - 664px) / 2))";
 
 const SLIDES: { id: string; alt: string; src: string; bordered?: boolean }[] = [
   { id: "1", alt: "Monday identity in use 1", src: "/images/home/monday-gallery-d-1.jpg", bordered: true },

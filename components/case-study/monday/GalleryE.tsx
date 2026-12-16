@@ -41,7 +41,7 @@ import { GalleryCard } from "@/components/case-study/monday/GalleryCard";
 // doc comment for the real bug this fixes (CardRow's full-bleed root
 // landing at the wrong X entirely once it's a direct child of an
 // `items-center` flex column, not just this file's own concern).
-const ALIGN_INSET = "max(1rem, calc((100vw - 512px) / 2))";
+const ALIGN_INSET = "max(1rem, calc((100vw - 664px) / 2))";
 
 const SLIDES: { id: string; alt: string; src: string }[] = [
   { id: "1", alt: "Monday t-shirt, back view", src: "/images/home/monday-tee-back.jpg" },

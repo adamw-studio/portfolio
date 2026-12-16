@@ -13,7 +13,7 @@ import { GalleryCard } from "@/components/case-study/monday/GalleryCard";
 // indexed PNG and render as flat gray in Chromium (see
 // FirstRoundGallery.tsx's own doc comment for the full diagnosis) — so
 // these were saved as JPEG up front rather than hitting that bug again.
-const ALIGN_INSET = "max(1rem, calc((100vw - 512px) / 2))";
+const ALIGN_INSET = "max(1rem, calc((100vw - 664px) / 2))";
 
 const SLIDES: { id: string; alt: string; src: string; darkSrc: string }[] = [
   { id: "1", alt: "Second round exploration 1", src: "/images/home/monday-second-round-1.jpg", darkSrc: "/images/home/monday-second-round-1-dark.jpg" },
@@ -25,7 +25,7 @@ const SLIDES: { id: string; alt: string; src: string; darkSrc: string }[] = [
 export default function SecondRoundGallery() {
   return (
     <div className="flex w-full flex-col gap-3">
-      <div className="w-full max-w-[512px]" style={{ marginInline: "auto" }}>
+      <div className="w-full max-w-[664px]" style={{ marginInline: "auto" }}>
         <Eyebrow>[ Second round ]</Eyebrow>
       </div>
       <CardRow

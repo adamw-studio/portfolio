@@ -41,12 +41,13 @@ export default function Home() {
             class name, which apparently doesn't survive this node's own
             rotated-content children cleanly. */}
         <div className="flex flex-col gap-20">
-          {/* Figma 21:1457 (light) / 21:1335 (dark): the page opens on a
-              hairline rule and the bio — no heading above it any more —
-              followed by the Email / LinkedIn / Instagram row, all in a
-              600px column. 4px between the rule and the text (pt-1),
-              12px between the bio and the links, 24px between the links. */}
-          <div className="mx-auto w-full max-w-[600px] border-t border-border-subtle pt-1">
+          {/* Figma 21:1457 (light) / 21:1335 (dark): the page opens on the
+              bio — no heading above it — followed by the Email / LinkedIn /
+              Instagram row, all in a 600px column. Figma's light frame
+              draws a hairline rule above each paragraph block; dropped on
+              direct instruction, so both themes have none. 12px between
+              the bio and the links, 24px between the links. */}
+          <div className="mx-auto w-full max-w-[600px]">
             <div className="flex flex-col gap-3">
               <TextReveal
                 as="p"
@@ -54,13 +55,10 @@ export default function Home() {
                 delay={100}
                 stagger={18}
                 duration={600}
-                className={bodyText}
+                className={`${bodyText} tracking-[-0.035px]`}
               />
-              {/* Light theme's link colour is Figma's 50% text, which sits
-                  between this project's 40% (text-subtle) and 70%
-                  (text-secondary) tokens: subtle in light, secondary in
-                  dark, where Figma's value is 70%. */}
-              <div className={`flex items-start gap-6 text-text-subtle [.theme-dark_&]:text-text-secondary ${bodyText}`}>
+              {/* Figma's text/default/secondary in both themes (the design system's own variable: 50% black light, 70% white dark). */}
+              <div className={`flex items-start gap-6 text-text-secondary ${bodyText} tracking-[-0.035px]`}>
                 {[
                   { label: "Email", href: "mailto:weberadam54@gmail.com", external: false },
                   { label: "Linkedin", href: "https://www.linkedin.com/in/adam-weber-b6a75616b/", external: true },
@@ -84,18 +82,17 @@ export default function Home() {
               its own full-width section the way it once did. */}
           <AboutCardStack />
 
-          {/* Approach: the same hairline rule and 600px column as the
-              intro. Only the lead paragraph reveals — the second stays
+          {/* Approach: the same 600px column as the intro. Only the lead paragraph reveals — the second stays
               plain, the "don't animate every line of long-form copy"
               restraint. */}
-          <div className="mx-auto w-full max-w-[600px] border-t border-border-subtle pt-1">
+          <div className="mx-auto w-full max-w-[600px]">
             <div className="flex flex-col gap-3">
-              <Reveal as="p" tier="body" className={bodyText}>
+              <Reveal as="p" tier="body" className={`${bodyText} tracking-[-0.035px]`}>
                 I own my work end to end, from early concepts to shipped outcomes. I’ve worked on large enterprise
                 products as well as smaller, ambitious ones, but I’m most energized when I’m close to the problem,
                 shaping ideas from the ground up and seeing my work make a real difference.
               </Reveal>
-              <p className={bodyText}>
+              <p className={`${bodyText} tracking-[-0.035px]`}>
                 That’s when design feels most meaningful to me: when a small team comes together around an existing
                 problem, cares deeply about solving it, and maybe, along the way, changes a little piece of the world.
               </p>

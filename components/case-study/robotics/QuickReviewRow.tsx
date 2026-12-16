@@ -7,7 +7,7 @@ import QuickReviewCards from "@/components/case-study/robotics/QuickReviewCards"
 export default function QuickReviewRow() {
   return (
     <div className="flex w-full flex-col gap-3">
-      <div className="w-full max-w-[512px]" style={{ marginInline: "auto" }}>
+      <div className="w-full max-w-[664px]" style={{ marginInline: "auto" }}>
         <Eyebrow>[Quick Review]</Eyebrow>
       </div>
       <QuickReviewCards />

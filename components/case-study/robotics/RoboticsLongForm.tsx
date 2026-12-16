@@ -33,16 +33,16 @@ import OutcomeSection from "@/components/case-study/robotics/OutcomeSection";
 // they were replaced (see BeaconLongForm.tsx's own comment).
 export default function RoboticsLongForm() {
   return (
-    <div className="mx-auto flex w-full flex-col items-center gap-16 px-4 pb-16 pt-32 sm:gap-24 sm:pb-24 sm:pt-36">
+    <div className="mx-auto flex w-full flex-col items-center gap-24 pb-24 pt-[116px]">
       <div className="flex w-full flex-col items-center gap-11">
-        <div className="w-full max-w-[512px]">
+        <div className="w-full max-w-[664px]">
           <Header />
         </div>
-        <div className="w-full max-w-[568px]">
+        <div className="w-full max-w-[664px]">
           <QuickReviewRow />
         </div>
       </div>
-      <div className="flex w-full max-w-[512px] flex-col gap-12 sm:gap-16">
+      <div className="flex w-full max-w-[664px] flex-col gap-12 sm:gap-16">
         <ContextSection />
         <DiscoverySection />
         <IterationsSection />

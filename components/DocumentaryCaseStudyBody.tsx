@@ -1,6 +1,7 @@
 import Nav from "@/components/Nav";
 import BottomEdgeFade from "@/components/BottomEdgeFade";
 import HomeFooter from "@/components/HomeFooter";
+import ProjectPager from "@/components/ProjectPager";
 import DocumentaryLongForm from "@/components/case-study/documentary/DocumentaryLongForm";
 
 // Rebuilt as one long scrolling page (Figma 165:2761) — see
@@ -17,7 +18,8 @@ export default function DocumentaryCaseStudyBody() {
     <>
       <Nav label="Symphony of Disorder" />
       <DocumentaryLongForm />
-      <HomeFooter />
+      <HomeFooter clearPager />
+      <ProjectPager current="documentary" />
       <BottomEdgeFade />
     </>
   );

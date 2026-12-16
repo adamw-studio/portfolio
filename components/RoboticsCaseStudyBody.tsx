@@ -1,6 +1,7 @@
 import Nav from "@/components/Nav";
 import BottomEdgeFade from "@/components/BottomEdgeFade";
 import HomeFooter from "@/components/HomeFooter";
+import ProjectPager from "@/components/ProjectPager";
 import RoboticsLongForm from "@/components/case-study/robotics/RoboticsLongForm";
 
 // Rebuilt as one long scrolling page (Figma 161:1624/164:2656), the same
@@ -26,7 +27,8 @@ export default function RoboticsCaseStudyBody() {
     <>
       <Nav label="Revolution Robotics" />
       <RoboticsLongForm />
-      <HomeFooter />
+      <HomeFooter clearPager />
+      <ProjectPager current="robotics" />
       <BottomEdgeFade />
     </>
   );

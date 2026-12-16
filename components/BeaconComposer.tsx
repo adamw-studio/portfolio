@@ -4,8 +4,8 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import Image from "next/image";
 
 // Figma 50:6352 ("Step by step") + 50:5896 (the finished state): Beacon's
-// cover, redrawn as a dark stage with a faint four-point star and the chat
-// composer in the middle. The three frames in 50:6352 are the animation's
+// cover, redrawn as the chat composer in the middle of a photographic
+// background (a meadow in flower). The three frames in 50:6352 are the animation's
 // three beats, and this plays them in a loop:
 //
 //   1. the composer alone;
@@ -16,10 +16,14 @@ import Image from "next/image";
 // prefers-reduced-motion gets, held still (cycling UI is exactly the motion
 // that preference asks to drop).
 //
-// Everything is the cover's own fixed dark look — literal Figma colours, not
-// the site's theme tokens — for the same reason the old glass composer was:
-// it's an illustration inside a card, not page chrome, and reads the same
-// in light and dark.
+// The cover follows the site theme: Figma's dark stage (literal colours) under
+// .theme-dark, and a light version of it otherwise — the same layout, content
+// and motion, with the palette swapped through the --bc-* variables in
+// globals.css rather than the site's own tokens (it's an illustration inside
+// a card, not page chrome, so it keeps its own fixed pair of looks). Only
+// the one matching the current theme is ever visible: the grey icons darken
+// by filter and the coloured queue icons read on both grounds as they are.
+// The photograph behind it is the same in both themes.
 //
 // The stage is laid out at Figma's literal 688x496 and scaled as one piece
 // to whatever width the card is (SelectedWorks renders it at 85vw on phones,
@@ -70,6 +74,11 @@ const TOOLS = [
 
 const asset = (name: string) => `/images/home/beacon-cover/${name}`;
 
+// The icons exported as a single #B4B4B4 grey — right on the dark stage, too
+// pale on the light one, where --bc-icon-filter darkens them (and is `none`
+// in dark). The coloured ones need nothing.
+const GREY_ICONS = new Set(["mic", "model", "paperclip", "pencil-up", "plus", "tool"]);
+
 function Icon({
   name,
   size = 16,
@@ -84,7 +93,10 @@ function Icon({
   // to it. `deck` is the one export that's cropped to its artwork, so it's
   // placed at the offset Figma gives it inside the slot instead.
   return (
-    <span className="relative block shrink-0" style={{ width: size, height: size }}>
+    <span
+      className="relative block shrink-0"
+      style={{ width: size, height: size, filter: GREY_ICONS.has(name) ? "var(--bc-icon-filter)" : undefined }}
+    >
       {inset ? (
         <span className="absolute block" style={inset}>
           <Image src={asset(`${name}.svg`)} alt="" fill />
@@ -164,29 +176,11 @@ export function BeaconComposer() {
   });
 
   return (
-    <div ref={rootRef} className="absolute inset-0 overflow-hidden bg-[#070707]" data-name="Beacon cover">
+    <div ref={rootRef} className="beacon-cover absolute inset-0 overflow-hidden bg-[var(--bc-stage)]" data-name="Beacon cover">
+      {/* Figma 50:5896: the cover's background is a photograph (a meadow in
+          flower), not the dark stage with its star that stood here before. */}
+      <Image src={asset("background.jpg")} alt="" fill priority className="object-cover" sizes="688px" />
       <div ref={stageRef} className="invisible absolute left-0 top-0 origin-top-left" style={{ width: STAGE_W, height: STAGE_H }}>
-        {/* Star 7 — exported with Figma's own 3D tilt; there's no
-            perspective on the frame, so it flattens to a squashed, skewed
-            star rather than a true 3D one. The inline transform is that
-            resting pose (what reduced-motion keeps); `beacon-star`
-            (globals.css) slowly sways it around that pose, and pauses
-            with the rest of the cover while it's off screen. */}
-        <div
-          aria-hidden
-          className={`absolute ${reduced ? "" : "beacon-star"}`}
-          style={{
-            left: -38,
-            top: -101,
-            width: 762.124,
-            height: 715.634,
-            transform: "translateZ(1.487px) rotateX(-17.654deg) rotateY(41.816deg)",
-            animationPlayState: inView ? "running" : "paused",
-          }}
-        >
-          <Image src={asset("star.svg")} alt="" fill priority />
-        </div>
-
         <div
           className="absolute flex w-[458px] flex-col items-start"
           style={{ left: 114, top: GROUP_TOP[shown], transition: transition("top") }}
@@ -202,41 +196,45 @@ export function BeaconComposer() {
               transition: transition("height, opacity"),
             }}
           >
-            <div className="flex w-full shrink-0 flex-col items-start overflow-clip rounded-2xl border border-[#2e2e2e94] bg-[#070707] p-2">
+            <div className="flex w-full shrink-0 flex-col items-start overflow-clip rounded-2xl border border-[var(--bc-line)] bg-[var(--bc-stage)] p-2">
               {QUEUE_ITEMS.map((item, i) => (
                 <div key={item.label} className="flex w-full shrink-0 items-center gap-2 overflow-clip rounded-lg px-2 py-1" style={queueRowStyle(i)}>
                   <Icon name={item.icon} inset={"inset" in item ? item.inset : undefined} />
-                  <p className="whitespace-nowrap font-sans text-[14px] leading-5 tracking-[-0.056px] text-[#f8f8f8]">{item.label}</p>
+                  <p className="whitespace-nowrap font-sans text-[14px] leading-5 tracking-[-0.056px] text-[var(--bc-text)]">{item.label}</p>
                 </div>
               ))}
             </div>
             <div aria-hidden className="pointer-events-none absolute left-[17px] top-[127px] h-[22px] w-[424px]">
-              <Image src={asset("sticky-cta.png")} alt="" fill className="object-cover" sizes="424px" />
+              <Image src={asset("sticky-cta.png")} alt="" fill className="hidden object-cover [.theme-dark_&]:block" sizes="424px" />
+              <div
+                className="absolute inset-0 [.theme-dark_&]:hidden"
+                style={{ backgroundImage: "linear-gradient(to bottom, rgba(255,255,255,0), #ffffff)" }}
+              />
             </div>
           </div>
 
           {/* Composer card */}
-          <div className="flex w-full shrink-0 flex-col items-start rounded-[20px] border border-[#2e2e2e99] bg-[#171717]">
-            <div className="flex h-[88px] w-full shrink-0 flex-col items-center justify-end overflow-clip rounded-[20px] border border-[#2e2e2e94] bg-[#070707]">
+          <div className="flex w-full shrink-0 flex-col items-start rounded-[20px] border border-[var(--bc-shell-line)] bg-[var(--bc-shell)]">
+            <div className="flex h-[88px] w-full shrink-0 flex-col items-center justify-end overflow-clip rounded-[20px] border border-[var(--bc-line)] bg-[var(--bc-stage)]">
               <div className="flex w-full shrink-0 items-start gap-2 px-3 pb-5 pt-2">
-                <p className="min-w-0 flex-1 font-sans text-[14px] leading-5 tracking-[-0.056px] text-[#646464]">/ Ask about this venture</p>
+                <p className="min-w-0 flex-1 font-sans text-[14px] leading-5 tracking-[-0.056px] text-[var(--bc-placeholder)]">/ Ask about this venture</p>
               </div>
               <div className="flex w-full shrink-0 items-center justify-between p-2">
-                <div className="flex items-center justify-center rounded-[20px] bg-[#2e2e2e4d] p-1">
+                <div className="flex items-center justify-center rounded-[20px] bg-[var(--bc-chip)] p-1">
                   <Icon name="plus" />
                 </div>
                 <div className="flex items-center justify-end gap-2">
                   <div className="flex items-center gap-1 rounded-full py-1">
                     <Icon name="model" size={12} />
-                    <p className="whitespace-nowrap font-sans text-[12px] font-medium leading-4 tracking-[0.06px] text-[#b4b4b4]">GPT 6.2</p>
+                    <p className="whitespace-nowrap font-sans text-[12px] font-medium leading-4 tracking-[0.06px] text-[var(--bc-dim)]">GPT 6.2</p>
                   </div>
-                  <div className="flex items-center justify-center rounded-full bg-[#2e2e2e4d] p-1">
+                  <div className="flex items-center justify-center rounded-full bg-[var(--bc-chip)] p-1">
                     <Icon name="mic" />
                   </div>
                   {/* shrink-0 on the icon (inside Icon): the 24px button with
                       6px padding leaves a 12px content box for a 16px icon,
                       and without it the icon is squeezed to 12px wide. */}
-                  <div className="flex size-6 shrink-0 items-center justify-center overflow-clip rounded-full bg-[#2e2e2e] p-1.5 shadow-[0px_2px_3px_0px_#64646414]">
+                  <div className="flex size-6 shrink-0 items-center justify-center overflow-clip rounded-full bg-[var(--bc-send)] p-1.5 shadow-[0px_2px_3px_0px_#64646414]">
                     <Icon name="arrow-up" />
                   </div>
                 </div>
@@ -256,7 +254,7 @@ export function BeaconComposer() {
                 {TOOLS.map((tool) => (
                   <div key={tool.label} className="flex shrink-0 items-center gap-1 rounded-md p-1">
                     <Icon name={tool.icon} />
-                    <p className="whitespace-nowrap font-sans text-[12px] leading-4 tracking-[0.06px] text-[#b4b4b4]">{tool.label}</p>
+                    <p className="whitespace-nowrap font-sans text-[12px] leading-4 tracking-[0.06px] text-[var(--bc-dim)]">{tool.label}</p>
                   </div>
                 ))}
               </div>

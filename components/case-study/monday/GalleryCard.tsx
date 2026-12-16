@@ -43,7 +43,7 @@ export function GalleryCard({
       {content ??
         (video
           ? src && <video src={src} autoPlay loop muted playsInline aria-label={alt} className="absolute inset-0 size-full object-cover" />
-          : resolvedSrc && <Image src={resolvedSrc} alt={alt} fill className="object-cover" sizes="512px" />)}
+          : resolvedSrc && <Image src={resolvedSrc} alt={alt} fill className="object-cover" sizes="664px" />)}
     </div>
   );
 }

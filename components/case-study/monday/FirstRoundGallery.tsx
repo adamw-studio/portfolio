@@ -29,7 +29,7 @@ import { GalleryCard } from "@/components/case-study/monday/GalleryCard";
 // fix this — the bad encode happens downstream, inside the optimizer,
 // not in the source file. Converting to JPEG sidesteps the indexed-PNG
 // path entirely.
-const ALIGN_INSET = "max(1rem, calc((100vw - 512px) / 2))";
+const ALIGN_INSET = "max(1rem, calc((100vw - 664px) / 2))";
 
 const SLIDES: { id: string; alt: string; src?: string; darkSrc?: string; bordered?: boolean; video?: boolean }[] = [
   { id: "1", alt: "First round exploration 1", src: "/videos/monday/first-round-1.mp4", video: true, bordered: true },
@@ -59,7 +59,7 @@ const SLIDES: { id: string; alt: string; src?: string; darkSrc?: string; bordere
 export default function FirstRoundGallery() {
   return (
     <div className="flex w-full flex-col gap-3">
-      <div className="w-full max-w-[512px]" style={{ marginInline: "auto" }}>
+      <div className="w-full max-w-[664px]" style={{ marginInline: "auto" }}>
         <Eyebrow>[ First round ]</Eyebrow>
       </div>
       <CardRow

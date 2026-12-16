@@ -7,7 +7,7 @@ import { ThemeProvider } from "@/components/ThemeContext";
 // Figma 304:9017/304:12070/304:12160 — Beacon is the one project behind a
 // password gate (client-side only; see PasswordGate's own doc comment for
 // what that does and doesn't protect against).
-const BEACON_PASSWORD = "PrEtZelDay2_0_2_6";
+const BEACON_PASSWORD = "PretzelDay2026";
 
 // ssr:false is the point, not an optimization: it's what keeps the actual
 // case-study copy (BeaconCaseStudyBody) out of the server-rendered HTML
@@ -18,17 +18,11 @@ const BEACON_PASSWORD = "PrEtZelDay2_0_2_6";
 const BeaconCaseStudyBody = dynamic(() => import("@/components/BeaconCaseStudyBody"), { ssr: false });
 
 // <Nav label="Beacon"/> is rendered by BeaconCaseStudyBody itself once
-// unlocked (unlike the sitewide Home/Play <Nav/> plus bottom-center
-// Prev/Next chrome CaseStudy.tsx renders for the other, page-by-page
-// case studies) — this one has no page-level Prev/Next of its own.
-// PasswordGate renders that same <Nav label="Beacon"/> while locked too
-// (reported live: the locked screen should show the real project navbar,
-// not a bare back button), so the label is passed through here rather
-// than each state picking its own chrome independently.
+// unlocked; the locked screen (PasswordGate) renders its own full nav.
 export default function BeaconCaseStudy() {
   return (
     <ThemeProvider>
-      <PasswordGate password={BEACON_PASSWORD} storageKey="beacon-unlocked" label="Beacon">
+      <PasswordGate password={BEACON_PASSWORD} storageKey="beacon-unlocked">
         <BeaconCaseStudyBody />
       </PasswordGate>
     </ThemeProvider>

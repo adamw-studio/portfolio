@@ -1,6 +1,7 @@
 import Nav from "@/components/Nav";
 import BottomEdgeFade from "@/components/BottomEdgeFade";
 import HomeFooter from "@/components/HomeFooter";
+import ProjectPager from "@/components/ProjectPager";
 import MondayLongForm from "@/components/case-study/monday/MondayLongForm";
 
 // Figma 206:5217 — same shape as RoboticsCaseStudyBody.tsx (see that
@@ -13,7 +14,8 @@ export default function MondayCaseStudyBody() {
     <>
       <Nav label="Monday" />
       <MondayLongForm />
-      <HomeFooter />
+      <HomeFooter clearPager />
+      <ProjectPager current="monday" />
       <BottomEdgeFade />
     </>
   );

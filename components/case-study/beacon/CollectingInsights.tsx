@@ -1,16 +1,13 @@
-import { Heading, BodyCopy } from "@/components/case-study/primitives";
+import { BodyCopy } from "@/components/case-study/primitives";
+import { Section, Prose } from "@/components/case-study/Section";
+import KeyFindingsStack from "@/components/case-study/beacon/KeyFindingsStack";
 
-// Figma 138:6103 — same three paragraphs the page-by-page carousel's
-// own CollectingInsightsPage had, minus its own "Key findings" text
-// list: that content is now KeyFindingsRow, its own browsable section
-// further down the page, not a subsection stacked under this copy.
+// The three findings used to be a scrolling card row further down the page;
+// in the Figma 51:7397 layout they are a stacked deck right under the copy.
 export default function CollectingInsights() {
   return (
-    <div className="flex w-full max-w-[512px] flex-col gap-2">
-      <Heading size="section" className="tracking-[-0.8px]">
-        Collecting insights
-      </Heading>
-      <div className="flex w-full flex-col gap-4">
+    <Section title="Collecting insights">
+      <Prose>
         <BodyCopy>
           Once we aligned on a consistent visual language, I shifted my focus to understanding Beacon more deeply:
           how it worked, how people were using it, and where the experience was falling short.
@@ -25,7 +22,8 @@ export default function CollectingInsights() {
           with the experience. They described the product as outdated, found it difficult to navigate between stages
           and most importantly didn’t fully trust the AI-generated outputs they received.
         </BodyCopy>
-      </div>
-    </div>
+      </Prose>
+      <KeyFindingsStack />
+    </Section>
   );
 }

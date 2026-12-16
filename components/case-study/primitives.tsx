@@ -64,7 +64,10 @@ const HEADING_SIZES = {
   // sitting below a card's real `md` headline rather than replacing it.
   // No tracking override: unlike every other size here, this one's own
   // Figma node has no letter-spacing class at all, just the default.
-  section: "text-[20px] leading-6",
+  section: "text-[20px] leading-6 tracking-[-0.16px]",
+  // A project page's own title (Figma 51:7397): 32px/40px, down to 28px on
+  // a phone so a three-line headline doesn't become a wall of text.
+  title: "text-[28px] leading-[34px] tracking-[-0.84px] sm:text-[32px] sm:leading-[40px] sm:tracking-[-0.96px]",
   // A page whose whole composition IS the headline — "one page might be
   // primarily editorial typography" from the brief. Scales down hard on
   // narrow viewports rather than wrapping a 56px headline into a wall of
@@ -102,6 +105,7 @@ type HeadingSize = keyof typeof HEADING_SIZES | "md";
 const HEADING_TIER: Record<HeadingSize, "heading" | "hero"> = {
   sm: "heading",
   section: "heading",
+  title: "hero",
   md: "heading",
   lg: "hero",
   xl: "hero",
@@ -506,7 +510,7 @@ export function Exhibit({
   video = false,
   poster,
   height = 240,
-  width = 512,
+  width = 664,
   frame = true,
 }: {
   src: string;
@@ -526,7 +530,7 @@ export function Exhibit({
   /** Exhibit box height in px — every existing caller (Robotics/Documentary) sizes its own images for the default 240px; Beacon's own exhibits (Figma 148:7779 etc.) are drawn at 300px, a real difference confirmed against that node's own metadata, not an inconsistency to normalize away — passing 240 there under-cropped/squeezed the image relative to what object-cover was meant to show, reported live as "the ratio of these cards are not good." */
   height?: number;
   /** The box's own rendered width at the viewport `height` was designed
-   * for — Beacon's own narrative column (512px) by default; Robotics'
+   * for — the case-study content column (664px) by default; Robotics'
    * ScrollFadeCard callers pass their own narrower effective width
    * (384px, after CardBody's padding) instead. Used only to derive the
    * box's aspect ratio (`width / height`), not applied as a literal
@@ -571,7 +575,15 @@ export function Exhibit({
             className="absolute inset-0 size-full object-cover"
           />
         ) : (
-          <Image src={resolvedSrc} alt={alt} fill className="object-cover" sizes="(min-width: 480px) 384px, 100vw" />
+          <Image
+            src={resolvedSrc}
+            alt={alt}
+            fill
+            // A frameless exhibit is a transparent diagram: it is shown whole
+            // (contain), never cropped to the box like a photograph.
+            className={frame ? "object-cover" : "object-contain"}
+            sizes="(min-width: 700px) 664px, 100vw"
+          />
         )}
       </div>
       {caption && <p className="max-w-[312px] text-center font-sans text-[10px] leading-normal text-text-secondary">{caption}</p>}

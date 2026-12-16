@@ -18,7 +18,7 @@ import GalleryE from "@/components/case-study/monday/GalleryE";
 // card-fan section the way Robotics' own Quick review does, so there's
 // no reason for the outer column here to go unconstrained).
 //
-// Width: max-w-[544px] (512 + the px-4 either side), NOT max-w-[512px]:
+// Width: max-w-[664px] (512 + the px-4 either side), NOT max-w-[664px]:
 // with box-sizing border-box the 32px of side padding was being carved
 // out of the 512px cap, so Monday's whole text column rendered at 480px
 // — 32px narrower than Beacon/Robotics/Documentary, whose columns sit
@@ -41,11 +41,11 @@ import GalleryE from "@/components/case-study/monday/GalleryE";
 // instead.
 export default function MondayLongForm() {
   return (
-    <div className="mx-auto flex w-full max-w-[544px] flex-col items-center gap-16 px-4 pb-16 pt-32 sm:gap-20 sm:pb-20 sm:pt-36">
+    <div className="mx-auto flex w-full max-w-[664px] flex-col items-center gap-24 pb-24 pt-[116px]">
       <div className="flex w-full flex-col items-center gap-11">
         <Header />
         <div className="relative w-full overflow-hidden rounded-[20px] bg-bg-tertiary" style={{ aspectRatio: "512 / 300" }}>
-          <Image src="/images/home/monday-hero.jpg" alt="Monday's visual identity" fill className="object-cover" sizes="512px" priority />
+          <Image src="/images/home/monday-hero.jpg" alt="Monday's visual identity" fill className="object-cover" sizes="664px" priority />
         </div>
       </div>
       <ContextSection />

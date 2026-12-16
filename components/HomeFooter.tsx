@@ -50,15 +50,15 @@ function Clock() {
 
 /**
  * Site footer, shared by the home page and the four project pages. Full-bleed
- * (-mx-4 cancels the ThemeProvider wrapper's px-4) on Figma's 48px side inset
- * (24px on a phone), and `relative z-20` so it stays above BottomEdgeFade's
+ * (-mx-4 cancels the ThemeProvider wrapper's px-4) on the same 24px side inset as the fixed Nav (Nav.tsx px-6), so the logo / name and the
+ * theme toggle / links line up at every width, and `relative z-20` so it stays above BottomEdgeFade's
  * blur at the very bottom edge. `clearPager` adds room under it, below md, for the fixed
  * Close / Next pill on project pages (from md up the pill shares its row). The two halves wrap onto separate lines when
  * they don't fit side by side, the right half staying flush right.
  */
 export default function HomeFooter({ clearPager = false }: { clearPager?: boolean }) {
   return (
-    <footer className={`relative z-20 -mx-4 px-6 md:px-12 ${clearPager ? "pb-[72px] md:pb-6" : "pb-6"}`}>
+    <footer className={`relative z-20 -mx-4 px-6 ${clearPager ? "pb-[72px] md:pb-6" : "pb-6"}`}>
       <div className={`flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2 ${textStyle}`}>
         <div className="flex items-center gap-[22px] whitespace-nowrap">
           <p>Adam Weber</p>

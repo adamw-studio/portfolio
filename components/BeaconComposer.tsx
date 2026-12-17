@@ -53,12 +53,15 @@ const GROUP_TOP: Record<Step, number> = { 1: 213, 2: 193, 3: 109 };
 const TOOL_ROW_H = 40;
 const QUEUE_H = 150;
 
+// Labels exactly as Figma 50:5899 sets them: the first five are hyphenated
+// slash-commands (with the words run together after the hyphen, as drawn),
+// the rest still use plain spaces.
 const QUEUE_ITEMS = [
-  { label: "/find similar cases", icon: "file-text" },
-  { label: "/generate pitch deck", icon: "deck", inset: { left: 0.1667, top: 2.1667, width: 15.6667, height: 12.3335 } },
-  { label: "/ideate features", icon: "bulb" },
-  { label: "/identify critical assumptions", icon: "shield" },
-  { label: "/generate pitch storyline", icon: "library" },
+  { label: "/find-similarcases", icon: "file-text" },
+  { label: "/generate-pitchdeck", icon: "deck", inset: { left: 0.1667, top: 2.1667, width: 15.6667, height: 12.3335 } },
+  { label: "/ideate-features", icon: "bulb" },
+  { label: "/identify-criticalassumptions", icon: "shield" },
+  { label: "/generate-pitchstoryline", icon: "library" },
   { label: "/scan for partners", icon: "scan-eye" },
   { label: "/scan for competitors", icon: "scan-position" },
   { label: "/analyse competitor", icon: "sharpen" },
